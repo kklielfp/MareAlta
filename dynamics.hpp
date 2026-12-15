@@ -31,7 +31,7 @@ void drive(float dt,const B*k){
  if(boost&&s>top+11)force=0;
  if(brake)force=s>0?-12.1f*traction:-3.9f;
  bool assist=false;
- if(mode<2&&!data1.manual&&!boost&&me.goal+1<int(route.size())){
+ if(portalBrake&&mode<2&&!data1.manual&&!boost&&me.goal+1<int(route.size())){
  float d=dist(me.p,route[me.goal]);
  float target=sqrt(14*14+20*traction*max(0.f,d-17));
  if(s>target){force=-11.5f*traction;assist=true;}}

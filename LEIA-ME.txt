@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.3.1 alpha
+MARÉ ALTA  •  FORTALEZA                              0.3.2 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -71,8 +71,12 @@ Shift aciona nitro. Espaço é o freio de mão. Faça uma curva acima de
 26 km/h e dê um toque no espaço. Alinhe o carro ao sair da derrapagem.
 O multiplicador de drift sobe até 4x e cai após uma pausa ou batida.
 M alterna câmbio automático e manual. Q reduz e E sobe a marcha.
-No automático, solte o nitro antes das curvas para usar a assistência
-de frenagem. No manual, o piloto faz toda a frenagem.
+Na versão 0.3.2, o freio dos portais começa desligado. O câmbio
+automático continua trocando as marchas. Use S para reduzir antes da curva.
+Com câmbio automático, F durante a corrida liga ou desliga a assistência.
+Também disponível em Ajustes > Freio portal. A escolha fica salva.
+Com assistência ligada, solte o nitro para que ela possa frear.
+No manual, o piloto faz toda a frenagem.
 C alterna entre terceira pessoa, cockpit e capô.
 X reposiciona o carro. R muda a rádio, incluindo a opção de desligar.
 H oculta o painel. Esc pausa ou retoma. F11 alterna tela cheia.

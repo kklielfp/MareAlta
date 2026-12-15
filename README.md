@@ -1,6 +1,6 @@
 # Maré Alta · PC
 
-Jogo de corrida em Fortaleza. Versão 0.3.1 para Linux x86-64, com C++17, SDL2 e OpenGL.
+Jogo de corrida em Fortaleza. Versão 0.3.2 para Linux x86-64, com C++17, SDL2 e OpenGL.
 
 ## Compilar e jogar
 

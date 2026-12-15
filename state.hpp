@@ -25,14 +25,16 @@ float aim=.73;
 float orbit=-.8,rangePhoto=5,altitude=1.46;
 float bestTimes[4]={};
 int raceID=0;
+bool portalBrake=false;
 string settingsFile;
 void settings(bool write){
  if(settingsFile.empty())return;
  FILE*f=fopen(settingsFile.c_str(),write?"w":"r");if(!f)return;
- if(write)fprintf(f,"%d %d %d %d %d %d %.4f %.4f %.4f\n",quality,sunMode,weather,difficulty,radio,cam,bestTimes[0],bestTimes[1],bestTimes[2]);
+ if(write)fprintf(f,"%d %d %d %d %d %d %.4f %.4f %.4f %d\n",quality,sunMode,weather,difficulty,radio,cam,bestTimes[0],bestTimes[1],bestTimes[2],int(portalBrake));
  else{
  int q,h,w,d,r,c;float t[3];
  if(fscanf(f,"%d %d %d %d %d %d %f %f %f",&q,&h,&w,&d,&r,&c,&t[0],&t[1],&t[2])==9){
+ int opt=0;portalBrake=fscanf(f,"%d",&opt)==1&&opt==1;
  quality=clamp(q,0,2);sunMode=clamp(h,0,3);weather=clamp(w,0,2);difficulty=clamp(d,0,2);radio=clamp(r,0,3);cam=clamp(c,0,2);
  for(int i=0;i<3;i++)if(t[i]>0&&t[i]<86400)bestTimes[i]=t[i];}}
  fclose(f);}

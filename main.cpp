@@ -166,6 +166,10 @@ void key(int b){
  if(screen==1){
  if(esc)menu(4);
  if(b==6){cam=(cam+1)%3;note(cameras[cam]);}
+ if(b==9&&mode<2){
+ if(data1.manual){note("CÂMBIO MANUAL: SEM ASSISTÊNCIA");return;}
+ portalBrake=!portalBrake;settings(true);
+ note(portalBrake?"FREIO NOS PORTAIS LIGADO":"FREIO NOS PORTAIS DESLIGADO");return;}
  if(b==16){data1.manual^=1;save();note(data1.manual?"MANUAL":"AUTOMÁTICO");}
  if(data1.manual&&(b==8||b==20)){gear=clamp(gear+(b==8)-(b==20),1,6);shiftTime=.125;}
  if(b==27){
@@ -175,7 +179,7 @@ void key(int b){
  else{me.p={round(p.x/180)*180+3,clamp(p.z,4.f,476.f)};me.a=mode<2&&route[g].z<p.z?-pi/2:pi/2;}}
  return;}
  if(esc){if(screen==0){running=false;return;}menu(screen==4?1:0);return;}
- int count=screen==0?9:screen==2?10:screen==3?8:screen==4?3:2;
+ int count=screen==0?9:screen==2?10:screen==3?9:screen==4?3:2;
  sel=(sel+count+(b==22||b==81)-(b==26||b==82))%count;
  int d=(b==7||b==79)-(b==4||b==80);
  if(!enter&&!d)return;
@@ -192,7 +196,7 @@ void key(int b){
  case 8:menu(6);break;case 9:menu(0);break;}save();return;}
  if(screen==3){
  switch(sel){case 0:change(quality,3);resize();break;case 1:full=!full;resize();break;
- case 2:data1.manual^=1;save();break;case 3:change(weather,3);break;case 4:change(radio,4);station=radio;break;case 5:change(sunMode,4);break;case 6:change(difficulty,3);break;case 7:menu(0);}settings(true);return;}
+ case 2:data1.manual^=1;save();break;case 3:change(weather,3);break;case 4:change(radio,4);station=radio;break;case 5:change(sunMode,4);break;case 6:change(difficulty,3);break;case 7:portalBrake=!portalBrake;break;case 8:menu(0);}settings(true);return;}
  if(screen>=4&&enter){if(screen==4&&!sel)menu(1);else if(sel==(screen==4?1:0))start(royal?4:mode);else menu(0);}}
 void ortho(){glDisable(2929);glDisable(2912);glMatrixMode(5889);glLoadIdentity();glOrtho(0,1280,720,0,-1,1);glMatrixMode(5888);glLoadIdentity();}
 void disk(float x,float y,float r,int c,float a=1){
@@ -229,7 +233,7 @@ void ui(){
  Custom t=cfgNow;string pats[]={"LISA","DUPLA","LATERAL","LARGA"};
  rows={names[C],"COR BASE    "+num(t.paint+1),"PINTURA    "+pats[t.pattern],"CONTRASTE    "+num(t.accent+1),t.rims?"RODAS COLORIDAS":"RODAS PRATA",C==5?(t.wing?"ESCADA    SIM":"ESCADA    NÃO"):(t.wing?"AEROFÓLIO    SIM":"AEROFÓLIO    NÃO"),"MOTOR    "+num(t.motor)+"/3","PNEUS    "+num(t.tires)+"/3","DESENHAR TETO","VOLTAR"};
  txt(44,145,"R$ "+num(data1.cash)+"    /    PEÇA R$ 600",18,gold);}
- if(screen==3)rows={qualities[quality],full?"TELA CHEIA":"JANELA",data1.manual?"MANUAL":"AUTOMÁTICO",climates[weather],radios[radio],string("LUZ    ")+hours[sunMode],string("IA    ")+levels[difficulty],"VOLTAR"};
+ if(screen==3)rows={qualities[quality],full?"TELA CHEIA":"JANELA",data1.manual?"MANUAL":"AUTOMÁTICO",climates[weather],radios[radio],string("LUZ    ")+hours[sunMode],string("IA    ")+levels[difficulty],portalBrake?"FREIO PORTAL   SIM":"FREIO PORTAL   NÃO","VOLTAR"};
  if(screen==4)rows={"CONTINUAR","REINICIAR","MENU"};
  if(screen==5){rows={"JOGAR DE NOVO","MENU"};txt(42,164,message,28,gold);txt(42,209,mode==3?num(score)+" PTS":num(elapsed)+" SEGUNDOS",22);}
  for(int i=0;i<(int)rows.size();i++){
@@ -284,6 +288,28 @@ int main(int argc,char**argv){
  SDL_Init(16);Audio spec={44100,32784,1,0,1024,0,0,audio,nullptr};U dev=SDL_OpenAudioDevice(nullptr,0,&spec,nullptr,0);if(dev)SDL_PauseAudioDevice(dev,0);}
  glEnable(3042);glBlendFunc(770,771);font();initRender();city();
  if(test){
+ assert(!portalBrake);
+ settingsFile=path+".ajustes";
+ FILE*legacyPrefs=fopen(settingsFile.c_str(),"w");assert(legacyPrefs);
+ fprintf(legacyPrefs,"1 0 0 1 1 0 0 0 0\n");fclose(legacyPrefs);
+ settings(false);assert(!portalBrake);
+ B gas[512]={};gas[26]=1;
+ for(int event:{0,1,4}){
+ auto approach=[&](bool near){
+ start(event);wait1=0;gear=6;me.s=40;
+ Pt q=route.front();me.p={q.x-(near?30.f:300.f)*cos(me.a),q.z};
+ drive(.01,gas);return me.s;};
+ float farSpeed=approach(false),nearSpeed=approach(true);
+ assert(!braking&&nearSpeed==farSpeed&&!data1.manual);
+ key(9);assert(portalBrake);portalBrake=false;settings(false);assert(portalBrake);
+ float assisted=approach(true);assert(braking&&assisted<nearSpeed);
+ key(9);portalBrake=true;settings(false);assert(!portalBrake);
+ printf("Evento %d, aproximacao sem freio igual a reta, toggle e persistencia OK\n",event);}
+ menu(3);sel=7;shot("ajustes.ppm");key(40);assert(portalBrake);
+ key(40);assert(!portalBrake);
+ remove(settingsFile.c_str());settingsFile.clear();menu(0);msgtime=0;
+ // Original test driver relies on assisted braking.
+ portalBrake=true;puts("Demais corridas automatizadas com assistencia ligada");
  shot("menu.ppm");start(0);shot("rua.ppm");B k[512]={};k[26]=1;k[225]=1;
  for(int i=0;i<600;i++)update(.01,k);
  assert(me.p.x>60&&nitro<1);shot("orla.ppm");key(6);shot("cockpit.ppm");key(6);shot("capo.ppm");key(6);
