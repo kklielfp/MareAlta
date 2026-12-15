@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.3.2 alpha
+MARÉ ALTA  •  FORTALEZA                              0.4.0 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -14,7 +14,39 @@ Na primeira abertura, o jogo procura o save da versão 0.2 em
 ajustes e recordes ficam em ~/.mare-alta-v3.ajustes e o tempo do
 Rei da Orla fica junto com o progresso. Use o mesmo usuário Linux.
 
-NOVIDADES
+CASTELÃO  /  CLÁSSICO-REI
+Vença o Rei da Orla em menos de 3min30s. A classificação de versões
+anteriores continua valendo. No menu principal, escolha Castelão e
+use A/D ou as setas para escolher Corrida ou Rolê Livre. Enter inicia.
+
+A corrida tem duas voltas de cerca de 2,13 km, oito portais por volta,
+cinco rivais e prêmio de R$ 3.200 pela vitória. O minimapa indica o
+próximo portal. Use X para realinhar o carro na pista. No Rolê Livre
+do Castelão, o circuito fica aberto para treino, fotos e drift.
+O traçado ao redor do estádio é fictício. Há bandeiras, batuques,
+barracas, ônibus e torcidas em festa. O placar simula o Clássico-Rei
+durante a prova. Os gols animam as torcidas e soltam mais confetes.
+O placar do futebol não altera o resultado da corrida.
+
+CLIMA E LUZ
+Em Ajustes, selecione Dinâmico e Luz Ciclo para acompanhar as mudanças
+nos dois mapas. O clima usa o tempo que você passa dirigindo. Pausar,
+abrir o guia ou usar o modo foto congela a simulação. Trocar de prova
+ou de mapa mantém o clima. Fechar e reabrir o jogo inicia um novo ciclo.
+Os modos de tempo seco e chuva fixa continuam disponíveis.
+
+O céu fica limpo de 3 a 6 minutos e leva de 20 a 40 segundos para fechar.
+Depois de 1 a 2 minutos nublados, pode começar uma garoa de 20 a 45
+segundos. Alguns períodos nublados passam sem chuva. A chuva dura de 2
+a 4 minutos e, às vezes, evolui para um temporal de 1 a 2 minutos, com
+clarões e trovões. A água escoa em cerca de 1 a 3 minutos. Observe
+as poças e os reflexos. A aderência volta conforme a pista seca.
+F3 mostra separadamente intensidade da chuva e água na pista.
+
+Um ciclo de luz dura 10 minutos, com 1 minuto de amanhecer, 4 de dia,
+1 de entardecer e 4 de noite. A partida começa no meio do amanhecer.
+
+ORLA E GARAGEM
 Em Garagem, na primeira linha, use A ou D até UNO 1.0. A opção
 Escada substitui o aerofólio. Use A ou D para ativar ou remover.
 A escada vem ativa. A versão de fábrica sem nitro fez 155 km/h
@@ -31,8 +63,8 @@ ao sul e um espaço aberto para treinar drift perto da Praia do Futuro.
 Rei da Orla sai da Praia do Futuro rumo a Iracema. Vença os cinco
 adversários em menos de 3min30s, com a escada removida. O primeiro
 sucesso concede R$ 4.000 adicionais e salva a classificação. Selecione
-o evento no menu para ver o status. O mapa do Castelão está previsto
-para outra versão. As três etapas da carreira original foram mantidas.
+o evento no menu para ver o status. As três etapas da carreira
+original foram mantidas.
 
 GENTOO E WAYLAND
 O binário precisa de glibc 2.38 ou posterior, libSDL2-2.0.so.0,
@@ -54,7 +86,7 @@ O script substitui apenas o executável nessa pasta. Não exige root.
 DESEMPENHO
 Para um notebook de 4 GB, comece com 800 × 450 em janela. O jogo inicia
 em 960 × 540 na primeira execução. Em Ajustes, use A/D na primeira linha.
-800 × 450 reduz a distância visível, desliga partículas e a segunda
+800 × 450 reduz a distância visível, desliga confetes e a segunda
 passagem de renderização dos reflexos. 960 × 540 usa alcance médio.
 1280 × 720 aumenta também a distância visível. F11 usa a resolução
 da área de trabalho, mesmo se o modo econômico estiver selecionado.
@@ -71,7 +103,7 @@ Shift aciona nitro. Espaço é o freio de mão. Faça uma curva acima de
 26 km/h e dê um toque no espaço. Alinhe o carro ao sair da derrapagem.
 O multiplicador de drift sobe até 4x e cai após uma pausa ou batida.
 M alterna câmbio automático e manual. Q reduz e E sobe a marcha.
-Na versão 0.3.2, o freio dos portais começa desligado. O câmbio
+O freio dos portais começa desligado por padrão. O câmbio
 automático continua trocando as marchas. Use S para reduzir antes da curva.
 Com câmbio automático, F durante a corrida liga ou desliga a assistência.
 Também disponível em Ajustes > Freio portal. A escolha fica salva.
@@ -94,7 +126,7 @@ recomeça com a primeira após vencer a terceira. O recorde de tempo da
 primeira etapa é compartilhado entre a carreira e a corrida rápida.
 Rolê livre permite explorar. Em Drift, faça 3.500 pontos em 90 segundos.
 Em Ajustes, escolha luz, clima, resolução e nível de dificuldade da IA.
-O modo dinâmico alterna chuva e tempo seco. A chuva reduz aderência.
+O freio opcional de curvas no Castelão segue o ajuste Freio portal.
 
 GARAGEM
 Seis carros estilizados disponíveis desde o início. Motor e pneus têm
@@ -108,7 +140,7 @@ LIMITES
 veículos são fictícios. Colisões aproximadas sem deformação, trânsito
 restrito a avenidas paralelas e rivais com rotas predefinidas. O cockpit
 é desenhado sobre a cena. Som e música são sintetizados. Os reflexos
-projetam cenário estático e o céu. Não há suporte Android nesta versão.
+projetam o cenário e o céu. Este pacote é exclusivo para Linux.
 
 VALIDAÇÃO TÉCNICA
 O arquivo teste.txt contém resultados da compilação distribuída. Os
@@ -116,16 +148,20 @@ carros de 0 a 4 são Caju, Brisa, Sertão, Atlântico e Fênix. O teste usa
 um piloto automático sem nitro, IA normal e motor sem upgrades. Ele
 também verifica os controles, persistência de pintura e melhorias, drift,
 frenagem, renderização com EGL e estabilidade numérica.
+A validação também simula 24 horas de clima, as duas voltas com e sem
+freio de assistência e a gravação do recorde do Castelão.
 Para repetir, use uma cópia separada da pasta e execute
    ./mare-alta --teste
-O teste grava imagens PPM, usa e remove teste-v3.tmp e requer EGL sem janela.
+O teste grava imagens PPM, usa e remove teste-v3.tmp e seu arquivo
+de ajustes e requer EGL sem janela. Para pular as capturas e a
+renderização dessas cenas, use SEM_CAPTURAS=1 ./mare-alta --teste.
 Não mede o desempenho da GPU do jogador. A fonte rasterizada é derivada
 de DejaVu Sans Bold. Consulte LICENCA-FONTE.txt.
 
 Os marcos da orla são interpretações artísticas simplificadas.
 As posições e distâncias não reproduzem a geografia real da cidade.
-A versão não inclui ainda o segundo mapa, motos, semáforos funcionais
-ou um sistema viário completo com desníveis. A direção mantém o estilo
+A versão não inclui motos, semáforos funcionais ou um sistema viário
+completo com desníveis. A direção mantém o estilo
 da versão 0.2. A dificuldade, o clima e o veículo afetam os tempos.
 
 ATUALIZAÇÃO 0.3.1

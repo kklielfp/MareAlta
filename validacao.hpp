@@ -1,7 +1,7 @@
 void validateExpansion(){
  data1=Save{};sunMode=1;weather=1;cam=0;quality=1;cycle=0;clock1=0;
- menu(0);sel=5;key(40);assert(atlas);shot("guia.ppm");
- key(41);sel=6;key(40);assert(screen==2);key(4);assert(legendary());shot("uno.ppm");
+ menu(0);sel=6;key(40);assert(atlas);shot("guia.ppm");
+ key(41);sel=7;key(40);assert(screen==2);key(4);assert(legendary());shot("uno.ppm");
  sel=5;key(7);assert(!legendary());key(7);assert(legendary());key(41);
  sel=4;key(40);assert(screen==0&&!royal);
  start(2);B keys[512]={};keys[26]=1;int oldCash=data1.cash;
@@ -26,8 +26,8 @@ void validateExpansion(){
  start(2);photo=true;orbit=-1.49;rangePhoto=9.8;altitude=1.68;aim=2.92;
  me.p={1370,-4};clock1=27;shot("iracema.ppm");
  me.p={2053,3};orbit=-1.05;rangePhoto=11.7;aim=4.4;shot("farol.ppm");
- aim=.73;me.p={119,-3};orbit=-.79;rangePhoto=5.7;altitude=1.89;wet=true;sunMode=3;shot("fibra.ppm");
- wet=false;sunMode=1;photo=false;me.p={2530,240+bend(2530)};me.a=.08;elapsed=10;shot("coco.ppm");
+ aim=.73;me.p={119,-3};orbit=-.79;rangePhoto=5.7;altitude=1.89;weather=2;sunMode=3;shot("fibra.ppm");
+ weather=1;sunMode=1;photo=false;me.p={2530,240+bend(2530)};me.a=.08;elapsed=10;shot("coco.ppm");
  start(2);me.p={5640,180};me.s=28;keys[44]=keys[7]=1;
  for(int j=0;j<127;j++)update(.01,keys);
  shot("derrapagem.ppm");keys[44]=keys[7]=0;

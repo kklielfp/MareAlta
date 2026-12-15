@@ -7,7 +7,7 @@ void drive(float dt,const B*k){
  damp(steer,input,input==0?10.5:7.7);
  bool hand=k[44],gas=k[26],brake=k[22];
  drift=hand&&s>7&&abs(steer)>.23;
- float traction=spec.mu*(wet?.77f:1.f)+cfgNow.tires*.054f;
+ float traction=spec.mu*(1-.23f*skyNow().water)+cfgNow.tires*.054f;
  float top=redline(6);
  boost=(k[225]||k[229])&&nitro>(boost?.001:.079)&&s>3&&!brake;
  nitro=clamp(nitro+dt*(boost?-.275f:drift?.13f:.025f),0.f,1.f);
@@ -31,7 +31,10 @@ void drive(float dt,const B*k){
  if(boost&&s>top+11)force=0;
  if(brake)force=s>0?-12.1f*traction:-3.9f;
  bool assist=false;
- if(portalBrake&&mode<2&&!data1.manual&&!boost&&me.goal+1<int(route.size())){
+ if(stadium&&portalBrake&&mode<2&&!data1.manual&&!boost){
+ float bendAhead=max(abs(arena::curvature(arena::player+12,33)),abs(arena::curvature(arena::player+47,33)));
+ if(s*s*bendAhead>17*traction){force=-10*traction;assist=true;}}
+ if(!stadium&&portalBrake&&mode<2&&!data1.manual&&!boost&&me.goal+1<int(route.size())){
  float d=dist(me.p,route[me.goal]);
  float target=sqrt(14*14+20*traction*max(0.f,d-17));
  if(s>target){force=-11.5f*traction;assist=true;}}
@@ -61,8 +64,20 @@ void drive(float dt,const B*k){
  Pt old=me.p;auto&p=me.p;
  float course=me.a-slide;
  p.x+=dt*s*cos(course);p.z+=dt*s*sin(course);
- bool hit=!valid(p);
- if(hit){
+ bool hit=false;
+ if(stadium){
+  auto proj=arena::nearest(p);
+  if(abs(proj.offset)>arena::edge){
+   hit=true;float delta=angle(course-proj.a);
+   impact(clamp(abs(s*sin(delta))/19,.08f,1.f));
+   float side=clamp(proj.offset,-arena::edge+.16f,arena::edge-.16f);
+   p=arena::side(arena::sample(proj.s),side);
+   if(abs(cos(delta))>.53f){
+    s*=abs(cos(delta))*.92f;me.a=angle(proj.a+(cos(delta)<0?pi:0));
+   }else s*=-.18f;
+   slide=yawRate=0;
+  }
+ }else if((hit=!valid(p))){
  bool xwall=!valid({p.x,old.z});
  float normal=xwall?cos(course):sin(course),tangent=xwall?sin(course):cos(course);
  impact(clamp(abs(normal*s)/19,.08f,1.f));
@@ -101,4 +116,4 @@ void contact(Driver&t){
  t.s=clamp(t.s-impulse*(nx*ct+nz*st),1.f,46.f);
  me.a=angle(me.a+clamp((nz*cs-nx*ss)*impulse*.013f,-.14f,.14f));
  Pt q={me.p.x+nx*.19f,me.p.z+nz*.19f};
- if(valid(q))me.p=q;}
+ if(stadium?abs(arena::nearest(q).offset)<arena::edge:valid(q))me.p=q;}

@@ -3,21 +3,31 @@ string tempo(float sec){
  snprintf(buf,sizeof buf,"%02d:%02d.%02d",t/6000,t/100%60,t%100);return buf;}
 void fade(float y,float h,float a,float b){
  glBegin(7);col(0x020711,a);v(0,y);v(1280,y);col(0x020711,b);v(1280,y+h);v(0,y+h);glEnd();}
+#include "arquibancada.hpp"
 void panel(){
  if(!hud||photo)return;
  int pos=1;
- if(mode<2){
+ if(stadium&&mode<2){for(auto s:arena::pos)if(s>arena::player)pos++;}
+ else if(mode<2){
  for(auto t:bots)if(t.goal>me.goal||(t.goal==me.goal&&dist(t.p,route[me.goal])<dist(me.p,route[me.goal])))pos++;}
  fade(0,164,.77,0);fade(536,184,0,.69);
  rect(33,33,5,74,mint,1,0);
- txt(52,34,royal?"REI DA ORLA":modes[mode],17,mint,2);
+ txt(52,34,stadium?(mode==2?"ROLÊ LIVRE":"CLÁSSICO-REI"):royal?"REI DA ORLA":modes[mode],17,mint,2);
  txt(49,58,mode<2?num(pos)+"º":num(score),42,white,5);
- if(mode<2){txt(118,73,royal?"/ 6":"/ 4",22,0xbbcbd3,2);txt(201,66,"PORTAL",13,0xbcced6);txt(201,84,num(me.goal+1)+"  /  "+num(route.size()),19,white);}
+ if(mode<2){txt(118,73,(stadium||royal)?"/ 6":"/ 4",22,0xbbcbd3,2);txt(201,66,"PORTAL",13,0xbcced6);txt(201,84,stadium?num(1+me.goal%arena::checkpoints)+" / 8":num(me.goal+1)+"  /  "+num(route.size()),19,white);}
  else txt(52,108,mode==3?"META  3.500 PTS":"PONTOS DE DRIFT",14);
  txt(1011,36,mode==3?"RESTANTE":"TEMPO",13,mint);
  txt(1009,55,tempo(mode==3?max(90.f-elapsed,0.f):elapsed),31,white,3);
- txt(1010,96,(fps>0?num(fps)+" FPS   /   ":string(""))+(wet?"CHUVA":"SECO")+"   /   "+radios[radio],13,0xe0ebf6);
+ string status=(fps>0?num(fps)+" FPS  /  ":string(""))+skyNow().label()+"  /  "+radios[radio];
+ txt(1010,96,status,status.size()>30?11.5f:13.f,0xe0ebf6);
  if(mode<2&&bestTimes[raceID]>0)txt(1010,118,"RECORDE    "+tempo(bestTimes[raceID]),14,gold);
+ if(telemetry){
+  auto w=skyNow();
+  rect(958,201,299,40,ink,.85);
+  txt(973,212,"CHUVA "+num(w.rain*100)+"%   /   PISTA "+num(w.water*100)+"%",15,mint);
+ }
+ if(stadium)matchHUD();
+ else{
  if(mode==2){
  txt(48,139,"TAB   MAPA   /   "+num(__builtin_popcount(data1.visits))+" DE 12",15,mint);
  }else if(royal)txt(48,133,"META   < 03:30.00",18,gold);
@@ -52,6 +62,7 @@ void panel(){
  rect(525,135,230,38,ink,.84,10);txt(554,143,cross>0?"DIREITA    [ D ]":"ESQUERDA  [ A ]",19,gold);}}
  glPushMatrix();glTranslatef(mx(me.p),my(me.p),0);glRotatef(me.a*180/pi,0,0,1);
  disk(0,0,7,ink);glBegin(4);col(white);v(9,0);v(-5,-6);v(-5,6);glEnd();pop();
+ }
  // Tachometer and nitrous reserve
  float x=1126,y=590;
  disk(x,y,100,ink,.72);float from=2.62f,to=6.81f;

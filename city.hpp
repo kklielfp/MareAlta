@@ -21,7 +21,7 @@ void palm(float x,float z){
  }
  mat(0);}
 void shadePalm(float x,float z){
- mat(11);col(0x101729,.29);
+ mat(18);col(0x101729,.29);
  v(x-.2,.046,z);v(x+.2,.046,z);v(x-9,.046,z+6.7);v(x-9.45,.046,z+6.7);
  for(int i=0;i<12;i++){
  float a=i*2.4,l=3+sin(i*1.2);
