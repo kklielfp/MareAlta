@@ -10,23 +10,28 @@ void panel(){
  for(auto t:bots)if(t.goal>me.goal||(t.goal==me.goal&&dist(t.p,route[me.goal])<dist(me.p,route[me.goal])))pos++;}
  fade(0,164,.77,0);fade(536,184,0,.69);
  rect(33,33,5,74,mint,1,0);
- txt(52,34,modes[mode],17,mint,2);
+ txt(52,34,royal?"REI DA ORLA":modes[mode],17,mint,2);
  txt(49,58,mode<2?num(pos)+"º":num(score),42,white,5);
- if(mode<2){txt(118,73,"/ 4",22,0xbbcbd3,2);txt(201,66,"PORTAL",13,0xbcced6);txt(201,84,num(me.goal+1)+"  /  "+num(route.size()),19,white);}
+ if(mode<2){txt(118,73,royal?"/ 6":"/ 4",22,0xbbcbd3,2);txt(201,66,"PORTAL",13,0xbcced6);txt(201,84,num(me.goal+1)+"  /  "+num(route.size()),19,white);}
  else txt(52,108,mode==3?"META  3.500 PTS":"PONTOS DE DRIFT",14);
  txt(1011,36,mode==3?"RESTANTE":"TEMPO",13,mint);
  txt(1009,55,tempo(mode==3?max(90.f-elapsed,0.f):elapsed),31,white,3);
  txt(1010,96,(fps>0?num(fps)+" FPS   /   ":string(""))+(wet?"CHUVA":"SECO")+"   /   "+radios[radio],13,0xe0ebf6);
  if(mode<2&&bestTimes[raceID]>0)txt(1010,118,"RECORDE    "+tempo(bestTimes[raceID]),14,gold);
+ if(mode==2){
+ txt(48,139,"TAB   MAPA   /   "+num(__builtin_popcount(data1.visits))+" DE 12",15,mint);
+ }else if(royal)txt(48,133,"META   < 03:30.00",18,gold);
  // Race map
  rect(34,537,304,143,ink,.79);
- txt(50,549,me.p.z>32?"FORTALEZA":me.p.x<420?"IRACEMA":me.p.x<1080?"MEIRELES":"MUCURIPE",16,white,2);
+ txt(50,549,area(me.p),16,white,2);
  txt(303,550,"N",14,mint);rect(49,577,270,6,0x278fbb);
  for(int i=0;i<=4;i++)rect(49,586+i*19,271,2,0x61758a);
- for(int i=0;i<=10;i++)rect(49+i*27,586,2,77,0x61758a);
- auto mx=[](Pt p){return 50+p.x*.15f;};auto my=[](Pt p){return 587+p.z*(76.f/480);};
+ for(int i=0;i<=blocks;i++)rect(49+i*270.f/blocks,586,2,77,0x61758a);
+ auto mx=[](Pt p){return 50+p.x*270.f/X;};auto my=[](Pt p){return 587+p.z*(76.f/480);};
+ if(mode==2)for(int i=0;i<totalSites;i++){
+ Pt h={sights[i].x,sights[i].z};disk(mx(h),my(h),3.2,data1.visits&(1u<<i)?mint:gold);}
  if(mode<2){
- Pt q=route[me.goal],prev={23,3};
+ Pt q=route[me.goal],prev=grid;
  for(int i=0;i<(int)route.size();i++){
  auto node=route[i];
  if(i>=me.goal){
@@ -66,3 +71,23 @@ void panel(){
  if(chain>0){rect(493,610,294,46,ink,.85,12);txt(515,620,num(score)+"  PTS    × "+num(int(combo*10)/10)+","+num(int(combo*10)%10),23,gold,3);}
  if(elapsed<6&&cam==0&&chain<=0)txt(399,678,"SHIFT  NITRO    /    ESPAÇO  DRIFT    /    C  CÂMERA",16);
 }
+void drawAtlas(){
+ rect(0,0,1280,720,0x060e1b,.96);txt(63,44,"GUIA DA ORLA",44,white,6);
+ txt(67,106,"FORTALEZA    /    6,12 KM                                      R$ 250 POR DESCOBERTA",18,mint);
+ txt(980,63,num(__builtin_popcount(data1.visits))+" / 12 VISITADOS",20,gold);
+ rect(64,161,1150,38,0x15556d);
+ txt(490,172,"OCEANO ATLÂNTICO",15,0x95e6f3);
+ for(int i=0;i<=blocks;i++)rect(64+i*33.8,211,2,95,0x344b64);
+ for(int i=0;i<5;i++)rect(64,211+i*23.4,1150,2,0x49617c);
+ for(int i=0;i<totalSites;i++){
+ auto t=sights[i];float x=65+t.x*1149/X,y=212+t.z*.195;
+ if(i==selectedSite)disk(x,y,18,white);
+ disk(x,y,14,selectedSite==i?mint:data1.visits&(1u<<i)?0x239d95:0xfabd5a);
+ txt(x-(i<9?4:9),y-5,num(i+1),13,ink);
+ float u=67+i/6*575,h=346+i%6*43;
+ if(i==selectedSite)rect(u-5,h-9,538,38,mint,1,6);
+ int c=i==selectedSite?ink:white;
+ txt(u+11,h,num(i+1),17,c);txt(u+62,h,t.name,20,c);
+ txt(u+404,h+3,data1.visits&(1u<<i)?"VISITADO":"EXPLORAR",14,i==selectedSite?ink:data1.visits&(1u<<i)?mint:gold);}
+ txt(65,634,"W S   SELECIONAR       ENTER   VIAJAR       ESC   VOLTAR",19,mint);
+ txt(65,672,"Aproxime-se do ponto no Rolê Livre para registrar a visita.",16,white);}

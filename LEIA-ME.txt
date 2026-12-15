@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.2.0 alpha
+MARÉ ALTA  •  FORTALEZA                              0.3.0 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -8,10 +8,31 @@ Extraia o ZIP em uma pasta nova. Entre na pasta MareAlta e execute
 
 A fonte.bin deve permanecer junto ao programa. Para iniciar de qualquer
 diretório, use o caminho do script jogar.sh com sh.
-A versão 0.2 aproveita o progresso da 0.1 se o usuário Linux for o mesmo.
-O jogo lê e atualiza ~/.mare-alta-v1 e grava preferências e tempos em
-~/.mare-alta-v1.ajustes. Faça uma cópia do progresso se quiser testar
-separadamente. Tela cheia volta a janela ao reiniciar.
+Na primeira abertura, o jogo procura o save da versão 0.2 em
+~/.mare-alta-v1 e importa os cinco carros e o progresso para
+~/.mare-alta-v3. O arquivo antigo fica intacto. Na versão nova, os
+ajustes e recordes ficam em ~/.mare-alta-v3.ajustes e o tempo do
+Rei da Orla fica junto com o progresso. Use o mesmo usuário Linux.
+
+NOVIDADES
+Em Garagem, na primeira linha, use A ou D até UNO 1.0. A opção
+Escada substitui o aerofólio. Use A ou D para ativar ou remover.
+A escada vem ativa. A versão de fábrica sem nitro fez 155 km/h
+sem escada e 420 km/h com escada, uma brincadeira de física arcade.
+
+Em Mapa da Orla ou com Tab durante Rolê Livre, use W/S e Enter.
+A viagem rápida deixa o carro cerca de 42 metros antes do destino.
+Avance em direção ao ponto para registrar a descoberta ao chegar
+a menos de 32 metros. Os 12 pontos valem R$ 250 cada na primeira
+visita. Esc volta. A pista de drift é o destino 11.
+A via do Cocó faz curvas. Há também um trecho coberto na via interna
+ao sul e um espaço aberto para treinar drift perto da Praia do Futuro.
+
+Rei da Orla sai da Praia do Futuro rumo a Iracema. Vença os cinco
+adversários em menos de 3min30s, com a escada removida. O primeiro
+sucesso concede R$ 4.000 adicionais e salva a classificação. Selecione
+o evento no menu para ver o status. O mapa do Castelão está previsto
+para outra versão. As três etapas da carreira original foram mantidas.
 
 GENTOO E WAYLAND
 O binário precisa de glibc 2.38 ou posterior, libSDL2-2.0.so.0,
@@ -37,7 +58,11 @@ em 960 × 540 na primeira execução. Em Ajustes, use A/D na primeira linha.
 passagem de renderização dos reflexos. 960 × 540 usa alcance médio.
 1280 × 720 aumenta também a distância visível. F11 usa a resolução
 da área de trabalho, mesmo se o modo econômico estiver selecionado.
-O FPS mostrado na corrida é medido no computador local.
+O FPS mostrado na corrida é medido no computador local. F3 exibe o
+RSS do processo (memória residente em MiB) e a resolução durante o jogo.
+O RSS inclui páginas compartilhadas e não mede toda a memória da GPU.
+O jogo gera blocos de cenário próximos ao carro e descarta os distantes.
+A primeira visita a uma região pode causar pequenas pausas.
 
 MENU E DIREÇÃO
 W/S ou setas navegam. Enter confirma. A/D troca opções. Esc volta.
@@ -52,10 +77,10 @@ C alterna entre terceira pessoa, cockpit e capô.
 X reposiciona o carro. R muda a rádio, incluindo a opção de desligar.
 H oculta o painel. Esc pausa ou retoma. F11 alterna tela cheia.
 F2 pausa a ação para o modo de foto. A/D orbita, W/S controla a distância
-e Q/E muda a altura. Use a captura de tela do sistema. F2 ou Esc retorna.
+e Q/E muda a altura. T/G sobe e desce o enquadramento. Use a captura de tela do sistema. F2 ou Esc retorna.
 
 MAPA E MODOS
-A cidade é uma interpretação da orla, com 1,8 km de extensão, calçadão,
+A cidade é uma interpretação da orla, com 6,12 km de extensão, calçadão,
 píeres, barraquinhas, jangadas e ruas fictícias. O norte fica para cima.
 No mapa, a seta branca é seu veículo. Os pontos amarelos são rivais e
 o verde é o próximo portal. Passe pelos portais em ordem e chegue antes
@@ -68,7 +93,7 @@ Em Ajustes, escolha luz, clima, resolução e nível de dificuldade da IA.
 O modo dinâmico alterna chuva e tempo seco. A chuva reduz aderência.
 
 GARAGEM
-Cinco carros fictícios disponíveis desde o início. Motor e pneus têm
+Seis carros estilizados disponíveis desde o início. Motor e pneus têm
 três níveis de melhoria a R$ 600 por nível, em moeda do jogo. Cada carro
 guarda suas peças, rodas, aerofólio, cor, faixas e desenho de teto.
 No editor 8 × 8, mova com WASD, escolha cor com Q/E, pinte com espaço,
@@ -89,6 +114,12 @@ também verifica os controles, persistência de pintura e melhorias, drift,
 frenagem, renderização com EGL e estabilidade numérica.
 Para repetir, use uma cópia separada da pasta e execute
    ./mare-alta --teste
-O teste grava imagens PPM, usa e remove teste.tmp e requer EGL sem janela.
+O teste grava imagens PPM, usa e remove teste-v3.tmp e requer EGL sem janela.
 Não mede o desempenho da GPU do jogador. A fonte rasterizada é derivada
 de DejaVu Sans Bold. Consulte LICENCA-FONTE.txt.
+
+Os marcos da orla são interpretações artísticas simplificadas.
+As posições e distâncias não reproduzem a geografia real da cidade.
+A versão não inclui ainda o segundo mapa, motos, semáforos funcionais
+ou um sistema viário completo com desníveis. A direção mantém o estilo
+da versão 0.2. A dificuldade, o clima e o veículo afetam os tempos.

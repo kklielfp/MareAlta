@@ -1,6 +1,6 @@
 void signs(Pt player,float range){
  if(player.z>range*.75)return;
- for(int i=0;i<10;i++){
+ for(int i=0;i<blocks;i++){
  float x=i*180+145;if(abs(x-player.x)>range*.85)continue;
  place(x,0,0);
  mat(0);glBegin(7);
@@ -10,8 +10,8 @@ void signs(Pt player,float range){
  glEnd();
  glTranslatef(-.146,6.91,4.06);glRotatef(-90,0,1,0);glScalef(.02,-.02,.02);
  uniform4("frame",widthPx,heightPx,0,1);glBindTexture(3553,0);
- txt(0,0,i<2?"PRAIA DE IRACEMA":i<4?"MEIRELES":i<6?"FEIRINHA":i<9?"MUCURIPE":"RETORNO",21,white);
- txt(0,36,i==9?"CENTRO    >":"AV. BEIRA-MAR",16,white);
+ txt(0,0,i<2?"PRAIA DE IRACEMA":i<4?"MEIRELES":i<6?"FEIRINHA":i<8?"IRACEMA   <":i<11?"MUCURIPE":i<13?"FAROL":i<21?"PARQUE DO COCÓ":i<30?"PRAIA DO FUTURO":"MIRANTE",21,white);
+ txt(0,36,i==33?"CENTRO    >":"AV. BEIRA-MAR",16,white);
  uniform4("frame",widthPx,heightPx,wet&&quality>0,0);glBindTexture(3553,1);mat(0);pop();}}
 void particles(float angle1,Pt p){
  if(quality==0)return;
@@ -26,9 +26,9 @@ void particles(float angle1,Pt p){
  if(dt<0||dt>.66||dist(t.p,p)>24)continue;
  for(int i:{-1,1})cloud(t.p.x-i*.71*sin(t.a),.24+dt*.83,t.p.z+i*.71*cos(t.a),.25+dt*.82,wet?0x92a6be:0xc6c4bb,.144*(1-dt/.66));}
  if(light<.74||wet){
- for(int i=0;i<=75;i++)for(int j=0;j<=4;j++){
+ for(int i=0;i<=X/24;i++)for(int j=0;j<=4;j++){
  float x=i*24,z=120*j;if(abs(x-p.x)>130||abs(z-p.z)>120)continue;
- if(i*24%180>=170||(j&&i*24%180<12))continue;
+ if(!goodPole(i*24,j))continue;
  for(int s:{-1,1}){cloud(x,7.08,z+s*8.9,1.34,0xffb961,.35);cloud(x,7.08,z+s*8.9,.57,0xffdb94,.6);}}
  if(braking)for(int s:{-1,1})cloud(me.p.x-shapes[C].L*cos(me.a)-s*.59*sin(me.a),shapes[C].b-.18,me.p.z-shapes[C].L*sin(me.a)+s*.59*cos(me.a),.51,0xff2010,.58);}
  mat(0);glEnd();glDepthMask(1);}

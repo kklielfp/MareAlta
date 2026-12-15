@@ -1,4 +1,5 @@
-constexpr int X=1800,Z=480;
+#include "lugares.hpp"
+#include "bairro.hpp"
 // Bent trunks, split fronds and their shadows are built once per block.
 void palm(float x,float z){
  float h=5.5+(rand()%45)*.1,lean=(rand()%30-15)*.093;
@@ -27,11 +28,13 @@ void shadePalm(float x,float z){
  auto q=[&](float t,float b){v(x-9+t*l*cos(a)+b*sin(a),.046,z+6.7+t*l*sin(a)-b*cos(a));};
  q(0,0);q(.53,-.41);q(1,0);q(.54,.4);}
  mat(0);}
-void city(){
- srand(81);
- for(int i=0;i<=10;i++)for(int j=0;j<=4;j++){
+bool loaded[blocks+1][5]={};
+void block(int i,int j){
+ if(loaded[i][j])return;
+ loaded[i][j]=true;
+ srand(81+i*71+j*443);
  glNewList(1+i*5+j,4864);place(i*180,0,j*120);glBegin(7);
- if(i==0||i==10){
+ if(i==0||i==blocks){
  int x=i==0?-11:11;
  box(x,.57,0,.21,.4,22,0x8f999e);
  for(int z=-10;z<=10;z+=2){
@@ -40,13 +43,29 @@ void city(){
  if(j==4){
  box(0,.56,11,22,.34,.24,0x929ba3);
  for(int x=-10;x<=10;x+=2)box(x,.05,11,.18,.84,.18,0x585961);}
- if(i<10&&j<4){
+ special(i,j);boulevard(i,j);
+ if(i>=12&&i<22&&(j==1||j==2)){
+ for(int x=12;x<168;x+=4){
+ float a=240-j*120+bend(i*180+x),b=240-j*120+bend(i*180+x+4);
+ mat(10);col((x/4)%2?0x598f49:0x548848);
+ float edge=j==1?11:109,dir=j==1?-11:11;
+ v(x,.135,edge);v(x+4,.135,edge);v(x+4,.135,b+dir);v(x,.135,a+dir);
+ mat(0);}
+ for(int k=0;k<63;k++)grove(17+rand()%146,(j==1?17:35)+rand()%69,k);
+ if(i==17&&j==1){box(22,.46,96,9,1.2,.42,0x556032);box(22,0,96,.25,1,.25,0x54402e);}
+ }else if(i==31&&j==1){
+ for(int x=12;x<172;x+=16)for(int z:{14,106})slab(x,z,1.1,1.1,.022,white);
+ }else if(i<blocks&&j<4){
  mat(8);box(90,0,60,158,.19,98,0xdbc8b0);mat(0);
  for(int x=32;x<180;x+=39)for(int z:{36,84}){
+ if(i==2&&j==1&&z==36)continue;
+ if((i==7||i==25)&&j==1&&z==36&&(x==71||x==110))continue;
  int h=11+rand()%(j?44:76);
  int colors[]={0xd3e7ec,0xffecd5,0xa3adaf,0xe2c2a2,0xf8f6ef};
  int c=colors[rand()%5],style=rand()%4,w=23+rand()%9;
  if(i==5&&!j&&x<80)h=8;
+ if(i>=12)h=4+rand()%(i>=22?10:24);
+ if(i>21&&x%3==0){grove(x,z,x);continue;}
  mat(3,style%2);box(x,3.7,z,w,h,32,c);mat(0);
  box(x,h+3.65,z,w+1,.57,33,c);
  box(x,h+4,z,14,3,16,0x959fa9);
@@ -64,14 +83,16 @@ void city(){
  for(int x=20;x<168;x+=8){
  mat(10);box(x,.24,13.5,6,.58,1.34,0x45723e);mat(0);}
  }
- if(!j&&i<10){
+ if(!j&&i<blocks){
  mat(9);slab(90,-29,180,28,-.018,0xffd491);
  mat(8);box(90,0,-17,180,.146,12,0xe9deca);
  slab(90,-13.1,180,2.65,.16,0xb95345);
  for(int x=0;x<180;x+=4){slab(x+1,-13.1,2,.1,.17,white);slab(x,-18,.065,9,.155,0x8c8071);}
  mat(0);
  for(int x=0;x<180;x+=18){
- palm(x,-16);box(x,0,-27,.11,2.1,.11,0x714523);
+ if(!(i==7&&abs(x-117)<18)&&!(i==6&&abs(x-72)<12)&&!(i==33&&abs(x-117)<18))palm(x,-16);
+ if(i==3||i==6||i==7||i==9||i==11||i==33||(i>=22&&i%2==1))continue;
+ box(x,0,-27,.11,2.1,.11,0x714523);
  for(int n=0;n<10;n++){
  float a=n*pi/5,b=a+pi/5;
  col(n%2?0xfff3dc:rgb((x+i)%4));v(x,2.52,-27);v(x+1.63*cos(a),1.91,-27+1.63*sin(a));
@@ -97,14 +118,21 @@ void city(){
  box(x,0,z,8,.55,2,0xb86932);box(x,.5,z,.12,10,.12,white);
  col(t?0xffefc7:0xe4a368);v(x,11,z);v(x+4,1,z);v(x,1,z);v(x,11,z);}
  }
- if(i<10)for(int x=0;x<180;x+=24){
+ if(i<blocks)for(int x=0;x<180;x+=24){
  int xx=x+(i%2)*12;if(xx>=180||xx>=170)continue;
  for(int s:{-1,1}){
- if(j&&xx<12)continue;
+ if(!goodPole(i*180+xx,j))continue;
  box(xx,0,11.35*s,.15,7.3,.15,0x425060);
  box(xx,7.23,10*s,.127,.127,2.84,0x475768);
  mat(7);box(xx,7.13,8.9*s,.3,.123,1.04,0xffe0ac);mat(0);}}
  glEnd();pop();glEndList();}
- glNewList(100,4864);glBegin(7);
- for(int x=0;x<X;x+=18)shadePalm(x,-16);
+void city(){
+ glNewList(300,4864);glBegin(7);
+ for(int x=0;x<180;x+=18)shadePalm(x,-16);
  glEnd();glEndList();}
+extern "C" void glDeleteLists(U,int);
+void streamCity(float x,float range){
+ for(int i=0;i<=blocks;i++){
+ float gap=abs(x-i*180-90);
+ if(gap<range+120){for(int j=0;j<=4;j++)block(i,j);}
+ else if(gap>range+355&&loaded[i][0]){glDeleteLists(1+i*5,5);for(auto&b:loaded[i])b=false;}}}

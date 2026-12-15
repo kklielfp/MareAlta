@@ -61,6 +61,10 @@ void main(){
    float coarse=noise2d(st*.0062);
    float r=abs(mod(st.y+60.,120.)-60.);
    float u=abs(mod(st.x+90.,180.)-90.);
+   bool freeLot=st.x>5580.&&st.x<5760.&&st.y>120.&&st.y<240.;
+   if(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.){
+      float a=(st.x-2160.)*.0174532925;
+      r=abs(st.y-240.-29.*sin(a)*sin(a)*cos(a));}
    float lane=(r<u)?r:u;
    float along=(r<u)?st.x:st.y;
    float tire=1.-smoothstep(.18,.62,abs(mod(lane+1.25,2.5)-1.25));
@@ -78,7 +82,7 @@ void main(){
    float center=1.-smoothstep(.052,.052+aa,abs(lane-.136));
    float dash=1.-smoothstep(.058,.058+aa,abs(lane-5.));
    float edge=1.-smoothstep(.08,.08+aa,abs(lane-10.));
-   if(max(r,u)>11.){
+   if(!freeLot&&max(r,u)>11.){
      c=mix(c,vec3(1.,.68,.12)*illumination,center*.92);
      float stripe=(mod(along,9.)<4.1?dash:0.)+edge;
      if(max(r,u)<14.5&&lane<9.7&&mod(lane,1.45)<.74)stripe=.91;
@@ -95,8 +99,11 @@ void main(){
    vec2 delta=p.xz-head.xy;
    float front=dot(delta,head.zw);
    float side=abs(dot(delta,vec2(-head.w,head.z)));
-   if(front>1.8)c+=vec3(.88,.91,1.)*(1.-smoothstep(.6,1.9+.26*front,abs(side-.7)))*(1.-smoothstep(4.,32.,front))*(.435-.37*day);
+   if(front>.15)c+=vec3(.88,.91,1.)*smoothstep(.15,3.65,front)*(1.-smoothstep(.6,1.9+.26*front,abs(side-.7)))*(1.-smoothstep(4.,32.,front))*(.435-.37*day);
    float pole=length(vec2(mod(st.x+12.,24.)-12.,lane-9.));
+   float baseX=floor((st.x+12.)/24.)*24.;
+   float local=mod(baseX,180.);
+   if(local>=17.&&local<=163.&&r<u&&!freeLot&&!(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.))
    c+=vec3(1.,.68,.31)*exp(-.038*pole*pole)*(.35-.33*day);
  }else if(id==3){
    // Curtain walls with independent panes, railings and lit apartments.

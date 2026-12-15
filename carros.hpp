@@ -5,7 +5,8 @@ const Shape shapes[]={
  {2.023,.901,1.388,.876,-1.91,-1.23,.19,1.12,.329},
  {2.228,.911,1.45,.927,-1.79,-.91,.258,1.18,.335},
  {2.245,.968,1.272,.786,-2.043,-.835,.235,1.18,.354},
- {2.301,1.023,1.152,.698,-1.891,-.89,.152,1.27,.353}};
+ {2.301,1.023,1.152,.698,-1.891,-.89,.152,1.27,.353},
+ {1.837,.822,1.49,.894,-1.79,-1.57,.29,.99,.299}};
 bool braking=false;
 float lean=0,pitchBody=0,wheelAngle=0;
 void wheel(float r,int sign,int paint,int type,bool far){
@@ -26,7 +27,7 @@ void wheel(float r,int sign,int paint,int type,bool far){
 void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  int c=rgb(cfg.paint),stripe=rgb(cfg.accent);
  auto g=shapes[type];float L=g.L,w=g.w,h=g.h,b=g.b;
- bool sport=type>=3;
+ bool sport=type==3||type==4;bool ladder=type==5&&cfg.wing;if(type==5)cfg.wing=0;
  float axle=L*.656;
  // Soft contact shadow with a denser centre.
  if(!far){glDepthMask(0);glBegin(7);mat(11);
@@ -125,6 +126,33 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  box(-L-.064,.34,i*.051-.155,.01,.019,.014,white);}
  box(-L-.058,b-.19,0,.014,.055,.089,0xb2c3ca);}
  if(player&&braking){mat(7);box(g.top-.19,h-.094,0,.032,.036,.41,0xff2010);}
+ if(type==5){
+ mat(11);
+ for(int s:{-1,1}){
+ box(-L-.036,.49,s*.638,.081,.34,.134,0x8f1422);
+ mat(7);box(-L-.08,.708,s*.64,.02,.08,.137,0xff9e17);mat(11);
+ box(0,.467,s*(w+.006),2.89,.034,.013,0x12253d);
+ if(ladder){
+ box(-.16,.60,s*(w+.009),1.19,.213,.021,0x067a99);
+ for(int j=0;j<4;j++)box(-.62+.094*j,.536,s*(w+.024),.051,.038*(j+1),.016,white);
+ box(.075,.61,s*(w+.024),.51,.056,.016,white);}
+ }
+ if(ladder){
+ for(int s:{-1,1}){
+ box(s*.64,h+.015,0,.101,.102,1.55,ink);
+ box(s*.64,h-.055,s*.52,.094,.152,.1,ink);}
+ glEnd();glPushMatrix();glTranslatef(0,h+.116,.11);
+ glRotatef(player?.27*sin(spin*.03):0,0,0,1);glBegin(7);
+ for(int tier=0;tier<2;tier++){
+ float y=tier*.128;
+ for(int s:{-1,1}){
+ box(.13*tier,y,s*.347,4.58,.119,.058,0xe7edf1);
+ box(.13*tier,y+.041,s*.379,4.58,.03,.006,0x7d8997);
+ for(int j:{-1,1})box(.13*tier+j*2.255,y-.007,s*.347,.104,.138,.076,0xf45c15);}
+ for(int k=-7;k<=7;k++)box(k*.287+.13*tier,y+.023,0,.057,.052,.68,0xbbcbd1);}
+ for(int s:{-1,1}){box(s*.64,.25,0,.076,.018,.81,0xff6400);
+ for(int j:{-1,1})box(s*.64,-.035,j*.397,.076,.31,.025,0xff6400);}
+ glEnd();pop();glBegin(7);}}
  mat(0);glEnd();pop();
  for(int s:{-1,1})for(int j:{-1,1}){
  place(j*axle,g.wheel+.012,s*(w-.084),player&&j==1?wheelAngle:0);

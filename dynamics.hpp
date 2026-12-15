@@ -1,7 +1,7 @@
 // Single track steering with velocity-dependent steering lock, lagged
 // slip, shared grip budget, power/drag and an optional corner assist.
 void drive(float dt,const B*k){
- Motor spec=specs[C];float &s=me.s,V=abs(s);
+ Motor spec=activeMotor();float &s=me.s,V=abs(s);
  auto damp=[&](float&x,float target,float rate){x+=(target-x)*(1-exp(-rate*dt));};
  float input=int(k[7])-int(k[4]);
  damp(steer,input,input==0?10.5:7.7);
@@ -24,6 +24,7 @@ void drive(float dt,const B*k){
  float hp=spec.kw*(1+cfgNow.motor*.129f);
  float driveLimit=hp*905/(spec.mass*max(8.f,redline(gear)*.66f));
  float accel=min(traction*8.75f,driveLimit*(.83f+.21f*sin(min(1.f,rev)*pi)));
+ if(legendary())accel*=1.62f;
  float resist=.16+.6*spec.drag*V*V/spec.mass;
  float force=(gas?(s<0?11:accel*(shiftTime>0?.25f:1.f)):0)+(boost?6.5f:0);
  if(!boost&&rev>1)force=min(force,-4.f);
@@ -41,6 +42,7 @@ void drive(float dt,const B*k){
  if(s!=0)force-=copysign(resist+(!gas&&!brake?.65f:0.f),s);
  float next=s+force*dt;
  s=(!gas&&!brake&&s*next<0)?0:clamp(next,-11.f,top+14);
+ if(legendary())s=min(s,top);
  // Keep low-speed response sharp while limiting high-speed yaw.
  float lock=.535f/(1+.0115f*V+.00069f*V*V);
  wheelAngle=steer*lock;
@@ -59,7 +61,6 @@ void drive(float dt,const B*k){
  Pt old=me.p;auto&p=me.p;
  float course=me.a-slide;
  p.x+=dt*s*cos(course);p.z+=dt*s*sin(course);
- auto valid=[](Pt q){return q.x>=-9.8&&q.x<=X+9.8&&q.z>=-9.8&&q.z<=Z+9.8&&(abs(remainder(q.x,180.f))<9.8||abs(remainder(q.z,120.f))<9.8);};
  bool hit=!valid(p);
  if(hit){
  bool xwall=!valid({p.x,old.z});
@@ -84,11 +85,11 @@ void drive(float dt,const B*k){
 }
 void contact(Driver&t){
  float dx=me.p.x-t.p.x,dz=me.p.z-t.p.z;
- if(abs(dx)>5||abs(dz)>5)return;
+ if(abs(dx)>7||abs(dz)>7)return;
  float ct=cos(t.a),st=sin(t.a),cs=cos(me.a),ss=sin(me.a);
  float proj=dx*ct+dz*st,side=dz*ct-dx*st;
  float longitudinal=abs(cos(me.a-t.a)),lateral=abs(sin(me.a-t.a));
- float r=1.94+longitudinal*1.79+.7*lateral,b=.88+.865*longitudinal+1.68*lateral;
+ float r=(t.large?4.2:1.94)+longitudinal*1.79+.7*lateral,b=(t.large?1.17:.88)+.865*longitudinal+1.68*lateral;
  if(abs(proj)>=r||abs(side)>=b)return;
  bool front=(r-abs(proj))<(b-abs(side));
  float direction=(front?proj:side)>=0?1:-1,nx=direction*(front?ct:-st),nz=direction*(front?st:ct);
@@ -100,4 +101,4 @@ void contact(Driver&t){
  t.s=clamp(t.s-impulse*(nx*ct+nz*st),1.f,46.f);
  me.a=angle(me.a+clamp((nz*cs-nx*ss)*impulse*.013f,-.14f,.14f));
  Pt q={me.p.x+nx*.19f,me.p.z+nz*.19f};
- if(q.x>=-9&&q.x<=1809&&q.z>=-9&&q.z<=489&&(abs(remainder(q.x,180.f))<9.7||abs(remainder(q.z,120.f))<9.7))me.p=q;}
+ if(valid(q))me.p=q;}
