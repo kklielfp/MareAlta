@@ -30,3 +30,13 @@ void glReadPixels(int,int,int,int,U,U,P);
 P eglGetDisplay(P);U eglInitialize(P,int*,int*);U eglBindAPI(U);U eglChooseConfig(P,int*,P*,int,int*);
 P eglCreatePbufferSurface(P,P,int*);P eglCreateContext(P,P,P,int*);U eglMakeCurrent(P,P,P,P);
 }
+extern "C" {
+U glCreateProgram();U glCreateShader(U);void glShaderSource(U,int,const char**,const int*);void glCompileShader(U);
+void glGetShaderiv(U,U,int*);void glGetShaderInfoLog(U,int,int*,char*);void glAttachShader(U,U);void glLinkProgram(U);
+void glGetProgramiv(U,U,int*);void glGetProgramInfoLog(U,int,int*,char*);void glUseProgram(U);
+int glGetUniformLocation(U,const char*);void glUniform4f(int,float,float,float,float);void glBindTexture(U,U);
+void glGenerateMipmap(U);void glDepthMask(B);void glLineWidth(float);void glMultMatrixf(const float*);void glDepthFunc(U);
+void glCopyTexImage2D(U,int,U,int,int,int,int,int);
+void glActiveTexture(U);void glUniform1i(int,int);void glTexEnvi(U,U,int);U glGetError();
+}
+extern "C" void glCopyTexSubImage2D(U,int,int,int,int,int,int,int);

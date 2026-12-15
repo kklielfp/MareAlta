@@ -1,64 +1,94 @@
-MARÉ ALTA • FORTALEZA  |  Linux x86-64  |  0.1.0
+MARÉ ALTA  •  FORTALEZA                              0.2.0 alpha
+Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
-Abra um terminal na pasta extraída e execute
-  chmod +x mare-alta
-  ./mare-alta
+INÍCIO
+Extraia o ZIP em uma pasta nova. Entre na pasta MareAlta e execute
+   chmod +x mare-alta
+   ./mare-alta
 
-Mantenha fonte.bin na mesma pasta. O jogo é offline e dispensa instalação.
-Precisa de glibc 2.38 ou mais recente para o binário fornecido, SDL2 com
-Wayland ou X11, OpenGL desktop com perfil de compatibilidade e EGL.
-Para ver o que falta, rode
-  ldd ./mare-alta | grep 'not found'
+A fonte.bin deve permanecer junto ao programa. Para iniciar de qualquer
+diretório, use o caminho do script jogar.sh com sh.
+A versão 0.2 aproveita o progresso da 0.1 se o usuário Linux for o mesmo.
+O jogo lê e atualiza ~/.mare-alta-v1 e grava preferências e tempos em
+~/.mare-alta-v1.ajustes. Faça uma cópia do progresso se quiser testar
+separadamente. Tela cheia volta a janela ao reiniciar.
 
-Se a SDL2 não escolher o driver certo, tente
-  SDL_VIDEODRIVER=wayland ./mare-alta
-Ou, com XWayland ativo
-  SDL_VIDEODRIVER=x11 ./mare-alta
+GENTOO E WAYLAND
+O binário precisa de glibc 2.38 ou posterior, libSDL2-2.0.so.0,
+libEGL.so.1 e libGL.so.1. Use o driver Mesa com aceleração de hardware.
+O jogo usa OpenGL de desktop com perfil de compatibilidade, GLSL 1.20
+e geração de mipmaps. Não funciona somente com OpenGL ES.
+Para investigar bibliotecas ausentes, execute
+   ldd ./mare-alta | grep 'not found'
+Para selecionar o driver da SDL2 se o automático falhar, tente
+   SDL_VIDEODRIVER=wayland ./mare-alta
+Com XWayland ativo, há outra possibilidade
+   SDL_VIDEODRIVER=x11 ./mare-alta
+Se o binário exigir uma versão mais recente da glibc, recompile usando
+o g++ local com as bibliotecas acima instaladas
+   sh build.sh
+   ./mare-alta
+O script substitui apenas o executável nessa pasta. Não exige root.
 
-Se houver erro de versão da glibc, recompile com GCC e as bibliotecas
-locais instaladas. O comando abaixo substitui o executável nesta pasta.
-  sh build.sh
-  ./mare-alta
+DESEMPENHO
+Para um notebook de 4 GB, comece com 800 × 450 em janela. O jogo inicia
+em 960 × 540 na primeira execução. Em Ajustes, use A/D na primeira linha.
+800 × 450 reduz a distância visível, desliga partículas e a segunda
+passagem de renderização dos reflexos. 960 × 540 usa alcance médio.
+1280 × 720 aumenta também a distância visível. F11 usa a resolução
+da área de trabalho, mesmo se o modo econômico estiver selecionado.
+O FPS mostrado na corrida é medido no computador local.
 
-COMEÇO RÁPIDO
-W/S navega. Enter confirma. A/D altera opções. Esc volta ou pausa.
-Comece no Rolê livre. A orla tem 1,8 km em um mapa de ruas fictícias
-inspirado em Iracema, Meireles e Mucuripe. O mar fica ao norte.
-O ponto vermelho é você. O verde é o portal. Os amarelos são os rivais.
-Na corrida, entre nos portais na ordem e chegue antes dos três rivais.
-As três etapas da carreira se repetem após a última vitória.
-No drift, faça 3.500 pontos em 90 s. A pontuação rende dinheiro.
+MENU E DIREÇÃO
+W/S ou setas navegam. Enter confirma. A/D troca opções. Esc volta.
+W acelera. S freia e depois engata ré. A e D viram.
+Shift aciona nitro. Espaço é o freio de mão. Faça uma curva acima de
+26 km/h e dê um toque no espaço. Alinhe o carro ao sair da derrapagem.
+O multiplicador de drift sobe até 4x e cai após uma pausa ou batida.
+M alterna câmbio automático e manual. Q reduz e E sobe a marcha.
+No automático, solte o nitro antes das curvas para usar a assistência
+de frenagem. No manual, o piloto faz toda a frenagem.
+C alterna entre terceira pessoa, cockpit e capô.
+X reposiciona o carro. R muda a rádio, incluindo a opção de desligar.
+H oculta o painel. Esc pausa ou retoma. F11 alterna tela cheia.
+F2 pausa a ação para o modo de foto. A/D orbita, W/S controla a distância
+e Q/E muda a altura. Use a captura de tela do sistema. F2 ou Esc retorna.
 
-W acelera, S freia e dá ré. A/D vira. Shift usa nitro.
-Espaço é o freio de mão. Vire acima de 29 km/h e dê toques no espaço
-para derrapar. Solte e alinhe a direção para recuperar aderência.
-No automático, solte o nitro antes dos portais para ter auxílio de frenagem.
-M troca entre automático e manual. Q reduz e E sobe marcha.
-C alterna entre externa, cockpit e capô. X reposiciona.
-R muda de estação ou desliga a música. F11 alterna tela cheia.
-O rádio tem três sequências instrumentais sintetizadas em tempo real.
+MAPA E MODOS
+A cidade é uma interpretação da orla, com 1,8 km de extensão, calçadão,
+píeres, barraquinhas, jangadas e ruas fictícias. O norte fica para cima.
+No mapa, a seta branca é seu veículo. Os pontos amarelos são rivais e
+o verde é o próximo portal. Passe pelos portais em ordem e chegue antes
+dos adversários. A seta no topo ajuda a encontrar o destino.
+Corrida rápida usa o primeiro percurso. A carreira tem três etapas e
+recomeça com a primeira após vencer a terceira. O recorde de tempo da
+primeira etapa é compartilhado entre a carreira e a corrida rápida.
+Rolê livre permite explorar. Em Drift, faça 3.500 pontos em 90 segundos.
+Em Ajustes, escolha luz, clima, resolução e nível de dificuldade da IA.
+O modo dinâmico alterna chuva e tempo seco. A chuva reduz aderência.
 
 GARAGEM
-Os cinco modelos fictícios já estão disponíveis. Use A/D para trocar
-carro, cores e padrões. Enter instala motor e pneus por R$ 600 por nível.
-Em Desenhar teto, WASD move o cursor, Q/E troca a cor, Espaço pinta,
-X apaga e Esc volta. A grade 8 × 8 é individual por carro.
-O progresso fica em ~/.mare-alta-v1. A partida em andamento não é salva.
+Cinco carros fictícios disponíveis desde o início. Motor e pneus têm
+três níveis de melhoria a R$ 600 por nível, em moeda do jogo. Cada carro
+guarda suas peças, rodas, aerofólio, cor, faixas e desenho de teto.
+No editor 8 × 8, mova com WASD, escolha cor com Q/E, pinte com espaço,
+apague com X e volte com Esc.
 
-DESEMPENHO E LIMITES
-Comece em janela 960 × 540. Em Ajustes, use A/D na primeira linha
-para escolher 800 × 450 se necessário. A resolução também muda o alcance
-visual. Tela cheia usa a resolução da área de trabalho.
-O visual é estilizado. Cockpit e capô são sobreposições simplificadas.
-Os rivais são fantasmas, sem contato físico. O trânsito comum gera colisões
-simples. As vias são planas, com limites nas calçadas. A chuva muda a
-aderência. Não há polícia, multiplayer ou suporte Android nesta versão.
-O renderizador usa OpenGL de desktop. Android exigirá adaptação para
-OpenGL ES ou outra API, controles de toque e novo empacotamento.
+LIMITES
+É uma versão em desenvolvimento. A física é assistida e os dados dos
+veículos são fictícios. Colisões aproximadas sem deformação, trânsito
+restrito a avenidas paralelas e rivais com rotas predefinidas. O cockpit
+é desenhado sobre a cena. Som e música são sintetizados. Os reflexos
+projetam cenário estático e o céu. Não há suporte Android nesta versão.
 
-TESTE OPCIONAL
-Em uma cópia separada da pasta, ./mare-alta --teste usa EGL sem janela,
-cria capturas PPM e um save temporário teste.tmp no diretório atual.
-Exercita as três etapas com piloto automático, pintura, garagem, drift,
-câmbio e câmeras. Não serve de benchmark. Fonte derivada de DejaVu Sans
-Bold, licença em LICENCA-FONTE.txt.
+VALIDAÇÃO TÉCNICA
+O arquivo teste.txt contém resultados da compilação distribuída. Os
+carros de 0 a 4 são Caju, Brisa, Sertão, Atlântico e Fênix. O teste usa
+um piloto automático sem nitro, IA normal e motor sem upgrades. Ele
+também verifica os controles, persistência de pintura e melhorias, drift,
+frenagem, renderização com EGL e estabilidade numérica.
+Para repetir, use uma cópia separada da pasta e execute
+   ./mare-alta --teste
+O teste grava imagens PPM, usa e remove teste.tmp e requer EGL sem janela.
+Não mede o desempenho da GPU do jogador. A fonte rasterizada é derivada
+de DejaVu Sans Bold. Consulte LICENCA-FONTE.txt.

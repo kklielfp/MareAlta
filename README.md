@@ -1,6 +1,6 @@
 # Maré Alta · PC
 
-Jogo de corrida em Fortaleza. Versão 0.1.0 para Linux x86-64, com C++17, SDL2 e OpenGL.
+Jogo de corrida em Fortaleza. Versão 0.2.0 para Linux x86-64, com C++17, SDL2 e OpenGL.
 
 ## Compilar e jogar
 
@@ -8,10 +8,10 @@ Instale g++, SDL2 e as bibliotecas OpenGL e EGL. Na raiz da branch PC, execute
 
 ```bash
 ./build.sh
-./mare-alta
+./jogar.sh
 ```
 
-Mantenha `fonte.bin` ao lado do executável.
+Para testar sem abrir uma janela, execute `./mare-alta --teste` com suporte EGL sem superfície. Mantenha `fonte.bin` ao lado do executável.
 
 Consulte o [guia de controles e modos](LEIA-ME.txt).
 
