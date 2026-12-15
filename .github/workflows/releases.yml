@@ -1,0 +1,25 @@
+name: Publicar as sete versões do Maré Alta
+on:
+  push:
+    branches: [PC]
+    paths:
+      - '.github/releases/**'
+      - '.github/workflows/releases.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mare-alta-releases
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: github.repository == 'kklielfp/MareAlta' && github.ref == 'refs/heads/PC'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Conferir arquivos e publicar nas tags existentes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/releases/publicar.sh
