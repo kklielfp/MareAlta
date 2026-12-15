@@ -1,0 +1,64 @@
+MARÉ ALTA • FORTALEZA  |  Linux x86-64  |  0.1.0
+
+Abra um terminal na pasta extraída e execute
+  chmod +x mare-alta
+  ./mare-alta
+
+Mantenha fonte.bin na mesma pasta. O jogo é offline e dispensa instalação.
+Precisa de glibc 2.38 ou mais recente para o binário fornecido, SDL2 com
+Wayland ou X11, OpenGL desktop com perfil de compatibilidade e EGL.
+Para ver o que falta, rode
+  ldd ./mare-alta | grep 'not found'
+
+Se a SDL2 não escolher o driver certo, tente
+  SDL_VIDEODRIVER=wayland ./mare-alta
+Ou, com XWayland ativo
+  SDL_VIDEODRIVER=x11 ./mare-alta
+
+Se houver erro de versão da glibc, recompile com GCC e as bibliotecas
+locais instaladas. O comando abaixo substitui o executável nesta pasta.
+  sh build.sh
+  ./mare-alta
+
+COMEÇO RÁPIDO
+W/S navega. Enter confirma. A/D altera opções. Esc volta ou pausa.
+Comece no Rolê livre. A orla tem 1,8 km em um mapa de ruas fictícias
+inspirado em Iracema, Meireles e Mucuripe. O mar fica ao norte.
+O ponto vermelho é você. O verde é o portal. Os amarelos são os rivais.
+Na corrida, entre nos portais na ordem e chegue antes dos três rivais.
+As três etapas da carreira se repetem após a última vitória.
+No drift, faça 3.500 pontos em 90 s. A pontuação rende dinheiro.
+
+W acelera, S freia e dá ré. A/D vira. Shift usa nitro.
+Espaço é o freio de mão. Vire acima de 29 km/h e dê toques no espaço
+para derrapar. Solte e alinhe a direção para recuperar aderência.
+No automático, solte o nitro antes dos portais para ter auxílio de frenagem.
+M troca entre automático e manual. Q reduz e E sobe marcha.
+C alterna entre externa, cockpit e capô. X reposiciona.
+R muda de estação ou desliga a música. F11 alterna tela cheia.
+O rádio tem três sequências instrumentais sintetizadas em tempo real.
+
+GARAGEM
+Os cinco modelos fictícios já estão disponíveis. Use A/D para trocar
+carro, cores e padrões. Enter instala motor e pneus por R$ 600 por nível.
+Em Desenhar teto, WASD move o cursor, Q/E troca a cor, Espaço pinta,
+X apaga e Esc volta. A grade 8 × 8 é individual por carro.
+O progresso fica em ~/.mare-alta-v1. A partida em andamento não é salva.
+
+DESEMPENHO E LIMITES
+Comece em janela 960 × 540. Em Ajustes, use A/D na primeira linha
+para escolher 800 × 450 se necessário. A resolução também muda o alcance
+visual. Tela cheia usa a resolução da área de trabalho.
+O visual é estilizado. Cockpit e capô são sobreposições simplificadas.
+Os rivais são fantasmas, sem contato físico. O trânsito comum gera colisões
+simples. As vias são planas, com limites nas calçadas. A chuva muda a
+aderência. Não há polícia, multiplayer ou suporte Android nesta versão.
+O renderizador usa OpenGL de desktop. Android exigirá adaptação para
+OpenGL ES ou outra API, controles de toque e novo empacotamento.
+
+TESTE OPCIONAL
+Em uma cópia separada da pasta, ./mare-alta --teste usa EGL sem janela,
+cria capturas PPM e um save temporário teste.tmp no diretório atual.
+Exercita as três etapas com piloto automático, pintura, garagem, drift,
+câmbio e câmeras. Não serve de benchmark. Fonte derivada de DejaVu Sans
+Bold, licença em LICENCA-FONTE.txt.
