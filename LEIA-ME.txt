@@ -28,8 +28,8 @@ No próximo jogo, o placar recomeça automaticamente.
 O menu do Castelão indica se o jogo encontrou as gravações de 8 bits.
 Com o pacote instalado, T alterna entre gravações e batucadas sintéticas
 ao volante. Em modo foto, T continua controlando o enquadramento.
-O GitHub distribui a versão com batucadas sintetizadas. Para usar áudio
-local, coloque na pasta torcidas/ ao lado do executável os quatro WAV
+A edição Torcidas inclui as quatro faixas. Mantenha a pasta torcidas/
+ao lado do executável. Para personalizar o áudio, use quatro WAV
 PCM de 8 bits sem sinal, mono, 11025 Hz, com cabeçalho padrão de 44 bytes
 e duração de 1 a 90 segundos. Os nomes são cearamor.wav, tuf.wav,
 vaias.wav e gol.wav. O jogo usa um grito de gol comum aos dois times.
