@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.3.0 alpha
+MARÉ ALTA  •  FORTALEZA                              0.3.1 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -123,3 +123,11 @@ As posições e distâncias não reproduzem a geografia real da cidade.
 A versão não inclui ainda o segundo mapa, motos, semáforos funcionais
 ou um sistema viário completo com desníveis. A direção mantém o estilo
 da versão 0.2. A dificuldade, o clima e o veículo afetam os tempos.
+
+ATUALIZAÇÃO 0.3.1
+A Estátua de Iracema agora tem pose ajoelhada, arco alto, acabamento
+em bronze e base de pedra escura. O modelo 3D é uma interpretação
+estilizada da referência fotográfica. O mapa e o save da 0.3.0 continuam
+compatíveis. Para ver a escultura, escolha o destino 6 em Mapa da Orla.
+Siga pela avenida por cerca de 42 m. Use F2 para entrar em modo foto,
+A/D para girar e T/G para ajustar a altura do enquadramento.

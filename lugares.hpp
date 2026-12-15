@@ -45,28 +45,7 @@ void rod(Vec a,Vec b,float r,float u,int color){
  Vec e=s>.001?Vec{-dy/s,dx/s,0}:Vec{1,0,0},f={dy*e.z-dz*e.y,dz*e.x-dx*e.z,dx*e.y-dy*e.x};
  auto end=[&](Vec p,float t,float w){v(p.x+w*(e.x*cos(t)+f.x*sin(t)),p.y+w*(e.y*cos(t)+f.y*sin(t)),p.z+w*(e.z*cos(t)+f.z*sin(t)));};
  col(color);for(int i=0;i<10;i++){float t=i*pi/5;end(a,t,r);end(a,t+pi/5,r);end(b,t+pi/5,u);end(b,t,u);}}
-void monument(){
- // Original stylized bronze archer at the Mucuripe promenade
- int bronze=0x49766a,patina=0x385449;
- for(int k=0;k<4;k++)cone(0,k*.27,0,4-k*.5,3.6-k*.5,.29,0xdfd0b4,30);
- cone(0,1,0,2.16,1.56,1.6,0x705646);cone(0,2.6,0,1.56,0,.05,0xbda37e);
- rod({-1.3,2.64,0},{-.63,4.3,0},.2,.32,bronze);rod({-.63,4.3,0},{0,5.6,0},.32,.54,bronze);
- rod({1.24,2.64,.18},{1.43,4.48,.14},.21,.33,bronze);rod({1.43,4.48,.14},{0,5.6,0},.33,.58,bronze);
- cone(0,4.99,0,1.06,.51,1.05,patina);cone(0,5.61,0,.73,.48,.83,bronze);
- cone(0,6.44,0,.48,.79,1.25,bronze);cone(0,7.69,0,.79,.236,.44,bronze);
- cone(0,8.1,0,.235,.29,.47,bronze);cone(.08,8.34,0,.29,.48,.46,bronze);
- cone(.08,8.8,0,.48,.36,.48,bronze);cone(.08,9.28,0,.36,0,.15,bronze);
- rod({.3,8.76,0},{.66,8.68,0},.16,.02,bronze);
- for(int k=-3;k<=3;k++)rod({-.07,9.08,k*.088f},{-1.56f+.08f*k,6.53f+.17f*k,.12f*k},.25,.05,patina);
- rod({.29,7.71,0},{1.52,8.02,.12},.29,.21,bronze);
- rod({1.52,8.02,.12},{2.62,8.31,.12},.21,.148,bronze);
- rod({-.54,7.82,.09},{-1.96,8.4,.2},.28,.18,bronze);
- rod({-1.96,8.4,.2},{-.37,8.48,.42},.18,.124,bronze);
- auto arc=[](float y){return Vec{2.68f-.22f*y*y,8.38f+y,.2f};};
- for(int k=-10;k<10;k++)rod(arc(k*.245f),arc((k+1)*.245f),.086,.09,0xb48745);
- for(int sign:{-1,1})rod(arc(sign*2.45f),{-.37,8.48,.42},.031,.031,0xedcb82);
- rod({-.43,8.48,.42},{3.5,8.54,.2},.045,.045,0xeac275);
- rod({3.5,8.54,.2},{3.92,8.54,.2},.15,0,0xeac275);}
+#include "iracema.hpp"
 void grove(float x,float z,int i){
  int c=i%2?0x376e48:0x477e41;
  float h=3.3+(i%5)*.66;
@@ -95,7 +74,7 @@ void special(int i,int j){
  box(72,5.35,-21,9,.36,.52,0xcf3121);box(72,6.75,-21,11,.56,.81,0xb22a12);
  box(72,7.28,-21,11.8,.25,.91,ink);
  for(int k=0;k<9;k++)grove(30+11*k,-31,k);}
- if(i==7){glEnd();place(117,0,-20,pi);glBegin(7);monument();glEnd();pop();glBegin(7);}
+ if(i==7){glEnd();place(117,0,-21,0);glBegin(7);monument();glEnd();pop();glBegin(7);}
  if(i==9)market(10,25,-24,0x288997);
  if(i==11){
  for(int k=0;k<7;k++)cone(99,k*4,-29,4-k*.24,4-(k+1)*.24,4,k%2?0xba352b:0xffe2bf);

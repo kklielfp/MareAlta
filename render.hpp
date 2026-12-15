@@ -2,7 +2,7 @@
 // carries a surface ID. Position is converted back to world space for lighting.
 const char *vertex=R"GLSL(#version 120
 uniform vec4 view,eye;
-varying vec3 p;
+varying vec3 p,sculptNormal;
 varying vec4 base;
 varying vec2 mat;
 void main(){
@@ -10,13 +10,13 @@ void main(){
  gl_Position=gl_ProjectionMatrix*q;
  float z=q.z*view.w-q.y*view.z;
  p=eye.xyz+vec3(-view.y*q.x-view.x*z, q.y*view.w+q.z*view.z, view.x*q.x-view.y*z);
- base=gl_Color;mat=gl_MultiTexCoord0.xy;
+ sculptNormal=gl_Normal; base=gl_Color;mat=gl_MultiTexCoord0.xy;
 }
 )GLSL";
 const char *fragment=R"GLSL(#version 120
 uniform vec4 eye,env,head,frame;
 uniform sampler2D noiseMap,mirror;
-varying vec3 p;
+varying vec3 p,sculptNormal;
 varying vec4 base;
 varying vec2 mat;
 float noise2d(vec2 q){return texture2D(noiseMap,q).r;}
@@ -142,7 +142,20 @@ void main(){
  else if(id==9){c*=illumination*(.79+.3*noise2d(p.xz*.16));}
  else if(id==10){c*=illumination*(.67+.48*abs(dot(n,sun)));}
  else if(id==11){c*=.68+.32*day;}
- else c*=illumination*shade;
+ else if(id==13){
+   vec3 N=normalize(sculptNormal);
+   vec3 L=normalize(vec3(-.57,.78,.63));
+   float key=max(0.,dot(N,L));
+   float edge=pow(1.-sat(dot(-ray,N)),3.);
+   float gloss=pow(sat(dot(reflect(ray,N),L)),18.);
+   c=c*(.33+.69*key+.11*N.y)+vec3(.79,.58,.38)*gloss*.73+vec3(.21,.16,.12)*edge;
+   c*=mix(vec3(.67,.61,.58),vec3(1.),day);
+ }else if(id==14){
+   vec2 uv=vec2(abs(n.z)>.5?p.x:p.z,p.y)*vec2(.91,1.08);
+   vec2 a=abs(fract(uv)-.5);
+   float seam=smoothstep(.487,.5,max(a.x,a.y));
+   c=(c*(.68+noise2d(uv*.13)*.37+noise2d(uv*.027)*.26)+.037*seam)*illumination;
+ }else c*=illumination*shade;
  float haze=smoothstep(.05,1.,len/eye.w);
  gl_FragColor=vec4(mix(c,fog,haze),alpha);
 }

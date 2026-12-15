@@ -23,8 +23,8 @@ void validateExpansion(){
  for(int t=0;t<3500;t++)update(.01,keys);
  printf("Uno %s escada: %.1f km/h\n",ladder?"com":"sem",me.s*3.6);
  assert(abs(me.s*3.6-(ladder?420:155))<2);}
- start(2);photo=true;orbit=-1.39;rangePhoto=9.6;altitude=1.63;aim=2.18;
- me.p={1368,-4};clock1=27;shot("iracema.ppm");
+ start(2);photo=true;orbit=-1.49;rangePhoto=9.8;altitude=1.68;aim=2.92;
+ me.p={1370,-4};clock1=27;shot("iracema.ppm");
  me.p={2053,3};orbit=-1.05;rangePhoto=11.7;aim=4.4;shot("farol.ppm");
  aim=.73;me.p={119,-3};orbit=-.79;rangePhoto=5.7;altitude=1.89;wet=true;sunMode=3;shot("fibra.ppm");
  wet=false;sunMode=1;photo=false;me.p={2530,240+bend(2530)};me.a=.08;elapsed=10;shot("coco.ppm");
