@@ -1,0 +1,190 @@
+// World materials. Vertex attribute 0 of the legacy texture coordinates
+// carries a surface ID. Position is converted back to world space for lighting.
+const char *vertex=R"GLSL(#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec2 uv;
+layout(location=2) in vec3 normalIn;
+layout(location=3) in vec4 color;
+uniform mat4 mv,proj;
+uniform vec4 view,eye;
+out vec3 p,sculptNormal;
+out vec4 base;
+out vec2 mat;
+void main(){
+ vec4 q=mv*vec4(pos,1.);
+ gl_Position=proj*q;
+ float z=q.z*view.w-q.y*view.z;
+ p=eye.xyz+vec3(-view.y*q.x-view.x*z, q.y*view.w+q.z*view.z, view.x*q.x-view.y*z);
+ sculptNormal=normalIn; base=color;mat=uv;
+}
+)GLSL";
+const char *fragment=R"GLSL(#version 300 es
+precision highp float;
+out vec4 outputColor;
+uniform vec4 eye,env,head,frame;
+uniform sampler2D noiseMap,mirror;
+in vec3 p,sculptNormal;
+in vec4 base;
+in vec2 mat;
+float noise2d(vec2 q){return texture(noiseMap,q).r;}
+float hash(vec2 q){return fract(sin(dot(q,vec2(37.23,7.53)))*1391.97);}
+float sat(float a){return clamp(a,0.,1.);}
+void main(){
+ float day=env.x,rain=env.y,sec=env.z,high=env.w;
+ vec3 ray=normalize(p-eye.xyz);
+ float len=length(p-eye.xyz);
+ vec3 sun=normalize(vec3(.95,.22+.17*day,-.42));
+ vec3 horizon=mix(vec3(.14,.15,.26),vec3(1.,.806,.616),day);
+ vec3 sky=mix(vec3(.014,.023,.073),vec3(.142,.52,.79),day);
+ horizon=mix(horizon,vec3(.65,.742,.81)*(.41+.59*day),rain);
+ sky=mix(sky,vec3(.22,.31,.44)*(.4+.6*day),rain);
+ vec3 fog=mix(horizon,sky,.26);
+ vec3 c=base.rgb;
+ float alpha=base.a;
+ int id=int(mat.x+.5);
+ if(frame.w>.5){float letter=texture(noiseMap,mat).r;if(letter<.33)discard;outputColor=vec4(c,letter);return;}
+ float spec=sat(dot(ray,sun));
+ if(id==1){
+   float h=max(ray.y,0.);
+   c=mix(horizon,sky,1.-exp(-h*4.1));
+   vec2 st=ray.xz/(h+.073)*.021+vec2(sec*.00055,0.);
+   float f=noise2d(st)+.51*noise2d(st*2.3)+.26*noise2d(st*5.2);
+   if(high>.5)f+=.12*noise2d(st*11.);
+   float clouds=smoothstep(1.02-.15*rain,1.34,f)*smoothstep(.005,.14,h);
+   c=mix(c,mix(vec3(.15,.17,.23),vec3(1.,.936,.83)-rain*.44,day),clouds*.9);
+   float glow=pow(spec,14.)*.31+pow(spec,250.)*.7+smoothstep(.99928,.99948,spec);
+   c+=glow*mix(vec3(.36,.45,.61),vec3(1.,.73,.39),day)*(1.-rain*.94)*(1.-.7*clouds);
+   if(day<.4)c+=step(.998,hash(floor(ray.xy*570.)))*(.4-day)*smoothstep(.1,.6,h);
+   outputColor=vec4(c,1.);return;
+ }
+ vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+ vec3 refl=reflect(ray,n);
+ vec3 illumination=mix(vec3(.29,.36,.55),vec3(1.0,.944,.86),day);
+ float shade=.72+.38*max(0.,dot(sun,n))+.1*n.y;
+ if(id==2){
+   // Asphalt, aggregate, lane wear and reflected sky.
+   vec2 st=p.xz;
+   float grain=noise2d(st*.369);
+   float coarse=noise2d(st*.0062);
+   float r=abs(mod(st.y+60.,120.)-60.);
+   float u=abs(mod(st.x+90.,180.)-90.);
+   bool freeLot=st.x>5580.&&st.x<5760.&&st.y>120.&&st.y<240.;
+   if(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.){
+      float a=(st.x-2160.)*.0174532925;
+      r=abs(st.y-240.-29.*sin(a)*sin(a)*cos(a));}
+   float lane=(r<u)?r:u;
+   float along=(r<u)?st.x:st.y;
+   float tire=1.-smoothstep(.18,.62,abs(mod(lane+1.25,2.5)-1.25));
+   c=vec3(.243,.263,.3)*(.884+.16*coarse+.32*(grain-.5)-.06*tire);
+   c*=illumination;
+   float verge=smoothstep(7.,11.,lane);
+   c*=1.-.22*verge;
+   if(high>.5){
+     float grit=noise2d(st*.098);
+     c+=vec3((grit-.5)*.068);
+     float h=length(vec2(mod(along+16.,36.)-18.,lane-8.5));
+     if(h<.355)c*=h>.30?.44:.68+.12*cos(h*123.);
+   }
+   float aa=min(.25,max(.016,fwidth(lane)*.53));
+   float center=1.-smoothstep(.052,.052+aa,abs(lane-.136));
+   float dash=1.-smoothstep(.058,.058+aa,abs(lane-5.));
+   float edge=1.-smoothstep(.08,.08+aa,abs(lane-10.));
+   if(!freeLot&&max(r,u)>11.){
+     c=mix(c,vec3(1.,.68,.12)*illumination,center*.92);
+     float stripe=(mod(along,9.)<4.1?dash:0.)+edge;
+     if(max(r,u)<14.5&&lane<9.7&&mod(lane,1.45)<.74)stripe=.91;
+     c=mix(c,illumination,min(stripe,1.)*(.57+grain*.29));
+   }
+   float shine=pow(sat(dot(refl,sun)),19.)*(.1+.25*rain);
+   c+=shine*vec3(1.,.81,.6)*day;
+   float damp=rain*smoothstep(.27,.65,coarse+grain*.1);
+   if(frame.z>.5){
+     vec2 uv=gl_FragCoord.xy/frame.xy;
+     uv.y+=.025*(grain-.5)+.014*(coarse-.5);
+     c=mix(c,texture(mirror,uv).rgb,(.10+.38*damp)*(1.-abs(ray.y)*.68));
+   }else c=mix(c,horizon,.19*damp);
+   vec2 delta=p.xz-head.xy;
+   float front=dot(delta,head.zw);
+   float side=abs(dot(delta,vec2(-head.w,head.z)));
+   if(front>.15)c+=vec3(.88,.91,1.)*smoothstep(.15,3.65,front)*(1.-smoothstep(.6,1.9+.26*front,abs(side-.7)))*(1.-smoothstep(4.,32.,front))*(.435-.37*day);
+   float pole=length(vec2(mod(st.x+12.,24.)-12.,lane-9.));
+   float baseX=floor((st.x+12.)/24.)*24.;
+   float local=mod(baseX,180.);
+   if(local>=17.&&local<=163.&&r<u&&!freeLot&&!(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.))
+   c+=vec3(1.,.68,.31)*exp(-.038*pole*pole)*(.35-.33*day);
+ }else if(id==3){
+   // Curtain walls with independent panes, railings and lit apartments.
+   float x=(abs(n.z)>.5?p.x:p.z);
+   vec2 g=vec2(x/2.8,(p.y-3.7)/3.32);
+   vec2 t=fract(g);float rand=hash(floor(g));
+   vec3 wall=c*illumination*shade;
+   vec3 glass=mix(vec3(.069,.15,.22),sky,.17+.5*sat(refl.y+.5))*(.56+.49*rand);
+   glass+=vec3(.24,.18,.115)*pow(sat(dot(refl,sun)),14.);
+   if(rand>.76)glass+=vec3(1.,.68,.34)*(.86-day*.82);
+   c=mix(glass,wall,step(t.y,.15)+0.);
+   if(t.x<.046||t.x>.96||t.y>.94)c=wall*.82;
+   if(mat.y>.5&&t.y<.4)c=mix(c,wall,.39);
+   if(t.y<.19)c*=.72;
+ }else if(id==4||id==5){
+   // Clear coat and automotive glass.
+   float fr=pow(1.-abs(dot(ray,n)),3.);
+   vec3 reflection=mix(vec3(.036,.057,.088),horizon,smoothstep(-.21,.05,refl.y));
+   reflection=mix(reflection,sky,smoothstep(.05,.66,refl.y));
+   if(refl.z>0.&&refl.y<.64)reflection*=.42+.22*step(.44,fract(refl.x*12.));
+   float hot=pow(sat(dot(refl,sun)),79.);
+   if(id==4){
+     c=c*illumination*(.46+.42*max(n.y,0.)+.38*sat(dot(n,sun)))+reflection*(.14+.39*fr);
+     c+=vec3(.14,.16,.2)*pow(sat(1.-abs(refl.y-.04)),28.)*(.42+day*.55);
+   }
+   else c=vec3(.022,.044,.066)+reflection*(.31+.55*fr);
+   c+=vec3(1.,.88,.68)*hot*.89;
+ }else if(id==6){
+   vec2 w=p.xz*vec2(.015,.07)+vec2(0.,sec*.012);
+   float rip=noise2d(w)+noise2d(w*2.4-sec*.007)*.41;
+   c=mix(vec3(.016,.47,.55),sky,sat(rip-.13))*(.48+.52*day);
+   c+=vec3(1.,.78,.57)*pow(spec,9.)*smoothstep(.74,.98,rip);
+   c+=.55*(1.-smoothstep(.1,1.4,abs(p.z+42.+rip*2.+sin(sec*.8))));
+ }else if(id==7){c*=1.22;}
+ else if(id==8){c*=illumination*(.68+.37*noise2d(p.xz*.05));}
+ else if(id==9){c*=illumination*(.79+.3*noise2d(p.xz*.16));}
+ else if(id==10){c*=illumination*(.67+.48*abs(dot(n,sun)));}
+ else if(id==11){c*=.68+.32*day;}
+ else if(id==13){
+   vec3 N=normalize(sculptNormal);
+   vec3 L=normalize(vec3(-.57,.78,.63));
+   float key=max(0.,dot(N,L));
+   float edge=pow(1.-sat(dot(-ray,N)),3.);
+   float gloss=pow(sat(dot(reflect(ray,N),L)),18.);
+   c=c*(.33+.69*key+.11*N.y)+vec3(.79,.58,.38)*gloss*.73+vec3(.21,.16,.12)*edge;
+   c*=mix(vec3(.67,.61,.58),vec3(1.),day);
+ }else if(id==14){
+   vec2 uv=vec2(abs(n.z)>.5?p.x:p.z,p.y)*vec2(.91,1.08);
+   vec2 a=abs(fract(uv)-.5);
+   float seam=smoothstep(.487,.5,max(a.x,a.y));
+   c=(c*(.68+noise2d(uv*.13)*.37+noise2d(uv*.027)*.26)+.037*seam)*illumination;
+ }else c*=illumination*shade;
+ float haze=smoothstep(.05,1.,len/eye.w);
+ outputColor=vec4(mix(c,fog,haze),alpha);
+}
+)GLSL";
+U program;
+void uniform4(const char*k,float a,float b,float c,float d){glUniform4f(glGetUniformLocation(program,k),a,b,c,d);}
+void initRender(){
+ program=glCreateProgram();
+ char log[4096];int ok;
+ for(U t:{35633u,35632u}){
+ U sh=glCreateShader(t);const char*src=t==35633?vertex:fragment;
+ glShaderSource(sh,1,&src,nullptr);glCompileShader(sh);glGetShaderiv(sh,35713,&ok);
+ if(!ok){glGetShaderInfoLog(sh,4096,nullptr,log);throw runtime_error(log);}glAttachShader(program,sh);}
+ glLinkProgram(program);glGetProgramiv(program,35714,&ok);
+ if(!ok){glGetProgramInfoLog(program,4096,nullptr,log);throw runtime_error(log);}
+ glUseProgram(program);glUniform1i(glGetUniformLocation(program,"mirror"),1);
+ glBindTexture(3553,1);static B noise[256*256];srand(98);
+ for(auto&b:noise)b=rand()%256;
+ glTexImage2D(3553,0,GL_R8,256,256,0,GL_RED,5121,noise);glGenerateMipmap(3553);
+ glTexParameteri(3553,10241,9987);glTexParameteri(3553,10240,9729);
+ glActiveTexture(33985);glBindTexture(3553,2);glTexParameteri(3553,10241,9729);
+ glTexParameteri(3553,10242,33071);glTexParameteri(3553,10243,33071);
+ glActiveTexture(33984);glBindTexture(3553,0);glUseProgram(0);}
+void mat(int id,float style=0){glTexCoord2f(id,style);}
