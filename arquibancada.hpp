@@ -5,6 +5,8 @@ void stadiumMenu(){
  rect(943,45,284,42,ink,.85,13);
  for(int i=0;i<4;i++)rect(967+12*i,55,9,22,i==0?white:i==1?0x424a59:i==2?arena::red:arena::blue,1,6);
  txt(1028,57,"CLÁSSICO-REI",20,white,2);
+ rect(941,92,286,34,ink,.85,10);
+ txt(962,101,stands::available&&stands::enabled?"ESTÉREO    /    8 BITS":"ESTÉREO    /    BATUCADA",15,mint,1);
  const char* labels[]={"CORRIDA","ROLÊ LIVRE","VOLTAR"};
  for(int i=0;i<3;i++){
   int x=67+i*305;
@@ -21,7 +23,10 @@ void matchHUD(){
  rect(443,26,103,4,white);rect(737,26,53,4,red);rect(790,26,52,4,blue);
  txt(460,43,"CEA",21,white,3);txt(532,40,num(goals[0])+"   ×   "+num(goals[1]),25,gold);
  txt(653,43,"FOR",21,white,3);txt(755,43,num(minute())+" MIN",17,mint);
- if(celebration>2){
+ if(match>=250){
+  rect(502,83,266,39,ink,.94,10);
+  txt(521,92,goals[0]==goals[1]?"FIM   /   EMPATE":goals[0]>goals[1]?"VITÓRIA DO CEARÁ":"VITÓRIA DO FORTALEZA",17,gold,2);
+ }else if(celebration>2){
   rect(502,83,266,39,lastGoal==0?ink:blue,.94,10);
   txt(522,91,lastGoal==0?"GOL DO CEARÁ!":"GOL DO FORTALEZA!",20,white,2);}
  if(mode<2){

@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.4.0 alpha
+MARÉ ALTA  •  FORTALEZA                              0.4.1 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -13,6 +13,25 @@ Na primeira abertura, o jogo procura o save da versão 0.2 em
 ~/.mare-alta-v3. O arquivo antigo fica intacto. Na versão nova, os
 ajustes e recordes ficam em ~/.mare-alta-v3.ajustes e o tempo do
 Rei da Orla fica junto com o progresso. Use o mesmo usuário Linux.
+
+A VOZ DAS ARQUIBANCADAS  /  PC 0.4.1
+Use fones estéreo e desligue a rádio com R para ouvir a arquibancada.
+No sentido da corrida, o Ceará fica à esquerda e o Fortaleza à direita.
+Aproxime-se dos dois lados e faça o retorno no Rolê Livre para inverter
+os canais. C passa para o cockpit e abafa o som externo.
+A torcida de quem marca comemora enquanto a adversária diminui o volume.
+A intensidade aumenta no fim e o apito encerra o clássico simulado.
+No próximo jogo, o placar recomeça automaticamente.
+
+O menu do Castelão indica se o jogo encontrou as gravações de 8 bits.
+Com o pacote instalado, T alterna entre gravações e batucadas sintéticas
+ao volante. Em modo foto, T continua controlando o enquadramento.
+O GitHub distribui a versão com batucadas sintetizadas. Para usar áudio
+local, coloque na pasta torcidas/ ao lado do executável os quatro WAV
+PCM de 8 bits sem sinal, mono, 11025 Hz, com cabeçalho padrão de 44 bytes
+e duração de 1 a 90 segundos. Os nomes são cearamor.wav, tuf.wav,
+vaias.wav e gol.wav. O jogo usa um grito de gol comum aos dois times.
+Se faltar uma faixa válida, o sintetizador assume o conjunto inteiro.
 
 CASTELÃO  /  CLÁSSICO-REI
 Vença o Rei da Orla em menos de 3min30s. A classificação de versões
@@ -139,7 +158,7 @@ LIMITES
 É uma versão em desenvolvimento. A física é assistida e os dados dos
 veículos são fictícios. Colisões aproximadas sem deformação, trânsito
 restrito a avenidas paralelas e rivais com rotas predefinidas. O cockpit
-é desenhado sobre a cena. Som e música são sintetizados. Os reflexos
+é desenhado sobre a cena. As gravações de torcida são opcionais. Os reflexos
 projetam o cenário e o céu. Este pacote é exclusivo para Linux.
 
 VALIDAÇÃO TÉCNICA

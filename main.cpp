@@ -170,6 +170,10 @@ void key(int b){
  if(photo){if(esc)photo=false;return;}
  if(screen==1&&b==60){telemetry=!telemetry;return;}
  if(screen==1&&b==11){hud=!hud;return;}
+ if(b==23&&stadium&&screen==1){
+  if(!stands::available){note("BATUCADA SINTÉTICA");return;}
+  stands::enabled=!stands::enabled;
+  note(stands::enabled?"TORCIDAS  /  8 BITS":"TORCIDAS  /  SINTÉTICO");return;}
  if(b==21){station=radio=(radio+1)%4;note(radios[radio]);return;}
  if(b==68){full=!full;resize();return;}
  if(screen==6){
@@ -268,7 +272,7 @@ void ui(){
  glBegin(7);col(ink,0);v(498,560);v(1280,560);col(ink,.9);v(1280,720);v(498,720);glEnd();
  txt(664,610,string(legendary()?"UNO COM ESCADA":names[C])+"    /    ETAPA "+num(data1.stage%3+1)+" DE 3",23,gold,4);
  if(garage){txt(664,577,num(activeMotor().kw*(1+cfgNow.motor*.129)*1.36)+" CV    /    "+num(activeMotor().mass)+" KG    /    "+num(specs[C].cylinders)+" CILINDROS",17,mint);}
- if(main1){rect(1080,31,132,41,ink,.90,10);txt(1112,43,"v0.4.0",18,mint,2);}
+ if(main1){rect(1080,31,132,41,ink,.90,10);txt(1112,43,"v0.4.1",18,mint,2);}
  if(main1&&sel==5){
   rect(480,455,800,117,ink,.93,18);
   txt(522,475,"CASTELÃO   /   CLÁSSICO-REI",25,mint,3);
@@ -295,9 +299,11 @@ void shot(string file){
  FILE*f=fopen(file.c_str(),"wb");assert(f);fprintf(f,"P6\n1280 720\n255\n");for(int i=719;i>=0;i--)fwrite(pixels[i],1,3840,f);fclose(f);}
 #include "validacao.hpp"
 #include "test04.hpp"
+#include "teste_som.hpp"
 int main(int argc,char**argv){
  bool test=argc>1&&string(argv[1])=="--teste";
  path=string(getenv("HOME")?getenv("HOME"):".")+"/.mare-alta-v3";
+ stands::load();
  if(test){
  path="teste-v3.tmp";setenv("EGL_PLATFORM","surfaceless",1);
  P display=eglGetDisplay(nullptr),config;int n,attr[]={12339,1,12352,8,12325,24,12344},size[]={12375,1280,12374,720,12344};
@@ -318,7 +324,7 @@ int main(int argc,char**argv){
  win=SDL_CreateWindow("Maré Alta / Fortaleza",0x2fff0000,0x2fff0000,960,540,2|4);
  if(!win||!SDL_GL_CreateContext(win)){puts(SDL_GetError());return 1;}
  resize();SDL_GL_SetSwapInterval(1);
- SDL_Init(16);Audio spec={44100,32784,1,0,1024,0,0,audio,nullptr};U dev=SDL_OpenAudioDevice(nullptr,0,&spec,nullptr,0);if(dev)SDL_PauseAudioDevice(dev,0);}
+ SDL_Init(16);Audio spec={44100,32784,2,0,1024,0,0,audio,nullptr};U dev=SDL_OpenAudioDevice(nullptr,0,&spec,nullptr,0);if(dev)SDL_PauseAudioDevice(dev,0);}
  localSky.init(test?42u:U(chrono::steady_clock::now().time_since_epoch().count()));
  arena::matchSeed=localSky.seed^0xf0cace01u;
  glEnable(3042);glBlendFunc(770,771);font();initRender();city();
@@ -392,7 +398,7 @@ for(float&record:bestTimes)record=0;
  if(i%3500==0){key(27);C=rand()%5;}
  update(.01,k);assert(isfinite(me.s)&&isfinite(me.a)&&abs(me.s)<105&&me.p.x>=-10&&me.p.x<=X+10&&me.p.z>=-10&&me.p.z<=490);}
  printf("45000 passos de estresse: OK\n");
- validateExpansion();validate04();remove(path.c_str());puts("OK");return 0;}
+ validateExpansion();validate04();validateSound();remove(path.c_str());puts("OK");return 0;}
  U last=SDL_GetTicks(),tick=last;int frames=0;
  while(running){
  alignas(8) B e[64];
