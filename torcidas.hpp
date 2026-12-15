@@ -31,9 +31,13 @@ struct Source{
  atomic<float> left{0},right{0},rate{1},gain{0};
 } sources[2];
 atomic<float> closed{0},recorded{0},whistles{0};
+// Each stand gets a single excerpt. Leave room for the drums between calls.
+constexpr float interval=11.f;
+atomic<int> chantTurn{-1};
 atomic<int> scoring{-1},eventID{0},endMatch{0};
 void position(bool live){
  bool preview=screen==7,active=live&&stadium;
+ chantTurn=active&&arena::match<250?int(arena::match/interval):-1;
  closed=active&&cam==1?1.f:0.f;recorded=available&&enabled?1.f:0.f;
  if(!active&&!preview){scoring=-1;endMatch=0;whistles=0;return;}
  auto road=active?arena::nearest(me.p):arena::Projection{};
@@ -58,6 +62,7 @@ void position(bool live){
   s.left=volume*sqrt(.5f-.5f*pan);s.right=volume*sqrt(.5f+.5f*pan);
   s.rate=1+clamp(d*lateral/343.f,-.057f,.057f);
   float focus=.63f+.34f*d*sin(now*.31f-1.4f);
+  if(active&&available&&enabled)focus=int(now/interval)%2==i?.94f:.52f;
   if(side>=0&&!preview)focus=side==i?1.1f:.20f;
   s.gain=preview?.43f:focus*(1+.19f*late);
  }
@@ -68,7 +73,7 @@ struct Voice{
  float l=0,r=0,level=0,rate=1,at=0,beat=0,tone=0;
  float tl=0,tr=0,tg=0,tp=1;
  void target(Source& s){tl=s.left;tr=s.right;tg=s.gain;tp=s.rate;}
- float play(int i,float noise,float real){
+ float play(int i,float noise,float real,float envelope){
   l+=(tl-l)*.0011f;r+=(tr-r)*.0011f;
   level+=(tg-level)*.00034f;rate+=(tp-rate)*.0007f;
   beat+=rate*2.15f/44100.f;if(beat>=8)beat-=8;
@@ -81,18 +86,26 @@ struct Voice{
   tone+=rate*tune[i][b]*2*pi/44100.f;if(tone>=2*pi)tone-=2*pi;
   float sing=tune[i][b]?sin(pi*f)*(sin(tone)+.4f*sin(2*tone)):0;
   float backing=.116f*drum+.077f*snare+.048f*sing;
-  return level*(backing*(1-.68f*real)+.54f*real*chants[i].next(at,rate));
+  float chant=envelope>0?chants[i].next(at,rate,false):0;
+  return level*(backing*(1-.4f*real-.28f*real*envelope)+.54f*real*chant*envelope);
+
  }
 };
 struct Stereo{float l=0,r=0;};
 struct Mixer {
  Voice v[2];float ambient=0,goalAt=0,real=0,filter=0,boo=0,finalTime=0;
  float tgtReal=0,tgtFilter=0,tgtBoo=0;
+ int turn=-1,frames=0;
  int last=0,team=-1,head=0;bool final=false;
  Stereo delay[8192]={},low{};
  void prepare(){
   for(int i=0;i<2;i++)v[i].target(sources[i]);
   tgtReal=recorded;tgtFilter=closed;tgtBoo=whistles;
+  int cue=chantTurn;
+  if(cue!=turn){
+   turn=cue;frames=0;
+   v[0].at=v[1].at=0;
+  }
   int cur=eventID;team=scoring;
   if(cur!=last){goalAt=0;last=cur;}
   final=endMatch;if(!final)finalTime=0;
@@ -102,8 +115,11 @@ struct Mixer {
   float crowd=real*boos.next(ambient,1)*boo*.18f;
   float burst=team<0?0:real*goal.next(goalAt,1,false)*.65f;
   Stereo wet{};
+  float seconds=frames/44100.f;
+  float envelope=smooth01(seconds/.05f)*smooth01((10.f-seconds)/.4f);
+  if(turn>=0&&frames<441000)frames++;
   for(int i=0;i<2;i++){
-   float a=v[i].play(i,noise,real)+crowd;
+   float a=v[i].play(i,noise,real,turn>=0&&turn%2==i?envelope:0.f)+crowd;
    if(team==i)a+=burst+noise*(.32f*cheer+(final?.19f:0.f));
    wet.l+=v[i].l*a;wet.r+=v[i].r*a;
   }

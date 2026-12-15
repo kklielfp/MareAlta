@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.4.1 alpha
+MARÉ ALTA  •  FORTALEZA                              0.4.2 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -14,13 +14,15 @@ Na primeira abertura, o jogo procura o save da versão 0.2 em
 ajustes e recordes ficam em ~/.mare-alta-v3.ajustes e o tempo do
 Rei da Orla fica junto com o progresso. Use o mesmo usuário Linux.
 
-A VOZ DAS ARQUIBANCADAS  /  PC 0.4.1
+A VOZ DAS ARQUIBANCADAS  /  PC 0.4.2
 Use fones estéreo e desligue a rádio com R para ouvir a arquibancada.
 No sentido da corrida, o Ceará fica à esquerda e o Fortaleza à direita.
 Aproxime-se dos dois lados e faça o retorno no Rolê Livre para inverter
 os canais. C passa para o cockpit e abafa o som externo.
 A torcida de quem marca comemora enquanto a adversária diminui o volume.
 A intensidade aumenta no fim e o apito encerra o clássico simulado.
+Os cantos locais se alternam a cada 11 segundos. Cada trecho toca
+uma vez, por até 10 segundos. Os tambores continuam entre os cantos.
 No próximo jogo, o placar recomeça automaticamente.
 
 O menu do Castelão indica se o jogo encontrou as gravações de 8 bits.

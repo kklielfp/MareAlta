@@ -23,6 +23,9 @@ void validateSound(){
   for(int i=0;i<882;i+=2){
    diff+=abs(block[i]-block[i+1]);peak=max(peak,max(abs(block[i]),abs(block[i+1])));
   }
+  if(available&&j==400)assert(mixer.v[0].at>0&&mixer.v[1].at==0);
+  if(j==1050)assert(mixer.frames==441000);
+  if(j==1150)assert(mixer.turn==1&&(!available||mixer.v[1].at>0));
   if(j==510)assert(scoring==1);
  }
  assert(endMatch&&scoring==1&&diff>100000&&peak<32767);

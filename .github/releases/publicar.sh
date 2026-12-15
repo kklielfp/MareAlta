@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 repo=kklielfp/MareAlta
-tags=(pc-v0.1.0 pc-v0.2.0 pc-v0.3.0 pc-v0.3.1 android-v0.3.2-mobile.1 android-v0.3.2-mobile.2 pc-v0.3.2 pc-v0.4.0 pc-v0.4.1)
+tags=(pc-v0.1.0 pc-v0.2.0 pc-v0.3.0 pc-v0.3.1 android-v0.3.2-mobile.1 android-v0.3.2-mobile.2 pc-v0.3.2 pc-v0.4.0 pc-v0.4.1 pc-v0.4.2)
 for tag in "${tags[@]}"; do
  (cd "$tag" && sha256sum -c SHA256SUMS)
 done
