@@ -2,11 +2,13 @@
 
 Corra pela Beira-Mar de Fortaleza, explore 12 pontos da cidade e dispute o Rei da Orla. Jogue offline no Linux ou no Android.
 
+No **PC 0.4.0**, a vitória no Rei da Orla em menos de 3min30s libera o **Castelão**. A classificação da versão anterior continua valendo. O Android segue na edição 0.3.2-mobile.2.
+
 ## Baixar e jogar
 
 | Plataforma | Download direto | Requisitos |
 | --- | --- | --- |
-| **PC** | **[Baixar para Linux · ZIP](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/pc-v0.3.2/MareAlta-0.3.2-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
+| **PC** | **[Baixar para Linux · ZIP](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/pc-v0.4.0/MareAlta-0.4.0-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
 | **Celular** | **[Baixar para Android · APK](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
 
 [Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
@@ -17,8 +19,8 @@ Baixe o **ZIP para Linux** na tabela. Se o arquivo estiver em `~/Downloads`, cop
 
 ```bash
 cd ~/Downloads &&
-unzip -n MareAlta-0.3.2-Linux-x86_64.zip -d MareAlta-0.3.2 &&
-cd MareAlta-0.3.2/MareAlta &&
+unzip -n MareAlta-0.4.0-Linux-x86_64.zip -d MareAlta-0.4.0 &&
+cd MareAlta-0.4.0/MareAlta &&
 chmod +x mare-alta jogar.sh &&
 ./jogar.sh
 ```
@@ -26,10 +28,19 @@ chmod +x mare-alta jogar.sh &&
 **Para jogar de novo**, basta executar este comando.
 
 ```bash
-~/Downloads/MareAlta-0.3.2/MareAlta/jogar.sh
+~/Downloads/MareAlta-0.4.0/MareAlta/jogar.sh
 ```
 
 Mantenha `fonte.bin` junto ao executável. O progresso fica em `~/.mare-alta-v3`.
+
+### Castelão e clima no PC
+
+![Caju 1.0 diante do Castelão durante a chuva, com as torcidas dos dois lados da pista](docs/castelao.jpg)
+
+- No menu, selecione **Castelão**. Use **A/D** e **Enter** para disputar duas voltas contra cinco rivais ou explorar o circuito em **Rolê Livre**.
+- Para se classificar, vença o **Rei da Orla** em menos de 210 segundos. Se usar o Uno, retire a escada na garagem antes da classificatória.
+- Em **Ajustes**, escolha **Dinâmico** e **Luz · Ciclo**. O céu fecha aos poucos e a pista continua molhada depois da chuva. **F3** mostra a intensidade da chuva e a água no asfalto.
+- O ciclo de luz dura dez minutos ao volante. A pausa, o mapa e o modo foto congelam o ciclo.
 
 ### Android
 
@@ -48,7 +59,7 @@ O APK já é o instalador. Abra o arquivo diretamente, sem descompactar.
 | Drift | Espaço | Drift |
 | Nitro | Shift | Nitro |
 | Mudar câmera | C | Câm |
-| Mapa no Rolê Livre | Tab | Mapa |
+| Mapa no Rolê Livre da Orla | Tab | Mapa |
 | Pausar | Esc | Pausa |
 
 [Guia do jogo no PC](LEIA-ME.txt) · [Android e transferência de progresso](https://github.com/kklielfp/MareAlta/blob/Android/README.md)
@@ -56,12 +67,12 @@ O APK já é o instalador. Abra o arquivo diretamente, sem descompactar.
 <details>
 <summary>Baixou o código-fonte pelo botão Code? Veja como compilar no Linux</summary>
 
-O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.3.2 com curl e unzip, execute em uma pasta de trabalho livre.
+O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.4.0 com curl e unzip, execute em uma pasta de trabalho livre.
 
 ```bash
-curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.3.2 -o MareAlta-fonte.zip &&
+curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.4.0 -o MareAlta-fonte.zip &&
 unzip -n MareAlta-fonte.zip &&
-cd MareAlta-pc-v0.3.2 &&
+cd MareAlta-pc-v0.4.0 &&
 sh build.sh &&
 sh jogar.sh
 ```
