@@ -6,8 +6,8 @@ Corra pela Beira-Mar de Fortaleza, explore 12 pontos da cidade e dispute o Rei d
 
 | Plataforma | Download direto | Requisitos |
 | --- | --- | --- |
-| **PC** | **[Baixar para Linux · ZIP](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.3.2/MareAlta-0.3.2-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
-| **Celular** | **[Baixar para Android · APK](https://github.com/kklielfp/MareAlta/releases/download/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
+| **PC** | **[Baixar para Linux · ZIP](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/pc-v0.3.2/MareAlta-0.3.2-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
+| **Celular** | **[Baixar para Android · APK](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
 
 [Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
 
