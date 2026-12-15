@@ -32,7 +32,8 @@ struct Source{
 } sources[2];
 atomic<float> closed{0},recorded{0},whistles{0};
 // Each stand gets a single excerpt. Leave room for the drums between calls.
-constexpr float interval=11.f;
+constexpr int chantSeconds=30,chantFrames=44100*chantSeconds;
+constexpr float interval=chantSeconds+1.f;
 atomic<int> chantTurn{-1};
 atomic<int> scoring{-1},eventID{0},endMatch{0};
 void position(bool live){
@@ -116,8 +117,8 @@ struct Mixer {
   float burst=team<0?0:real*goal.next(goalAt,1,false)*.65f;
   Stereo wet{};
   float seconds=frames/44100.f;
-  float envelope=smooth01(seconds/.05f)*smooth01((10.f-seconds)/.4f);
-  if(turn>=0&&frames<441000)frames++;
+  float envelope=smooth01(seconds/.05f)*smooth01((chantSeconds-seconds)/.4f);
+  if(turn>=0&&frames<chantFrames)frames++;
   for(int i=0;i<2;i++){
    float a=v[i].play(i,noise,real,turn>=0&&turn%2==i?envelope:0.f)+crowd;
    if(team==i)a+=burst+noise*(.32f*cheer+(final?.19f:0.f));

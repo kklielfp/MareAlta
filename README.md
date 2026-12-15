@@ -2,13 +2,13 @@
 
 Corra pela Beira-Mar de Fortaleza, explore 12 pontos da cidade e dispute o Rei da Orla. Jogue offline no Linux ou no Android.
 
-No **PC 0.4.2**, a vitória no Rei da Orla em menos de 3min30s libera o **Castelão**. A classificação da versão anterior continua valendo. O Android segue na edição 0.3.2-mobile.2.
+No **PC 0.4.3**, a vitória no Rei da Orla em menos de 3min30s libera o **Castelão**. A classificação da versão anterior continua valendo. O Android segue na edição 0.3.2-mobile.2.
 
 ## Baixar e jogar
 
 | Plataforma | Download direto | Requisitos |
 | --- | --- | --- |
-| **PC** | **[Baixar para Linux · ZIP](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/pc-v0.4.2/MareAlta-0.4.2-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
+| **PC** | **[Baixar para Linux · ZIP](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/pc-v0.4.3/MareAlta-0.4.3-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
 | **Celular** | **[Baixar para Android · APK](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
 
 [Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
@@ -19,8 +19,8 @@ Baixe o **ZIP para Linux** na tabela. Se o arquivo estiver em `~/Downloads`, cop
 
 ```bash
 cd ~/Downloads &&
-unzip -n MareAlta-0.4.2-Linux-x86_64.zip -d MareAlta-0.4.2 &&
-cd MareAlta-0.4.2/MareAlta &&
+unzip -n MareAlta-0.4.3-Linux-x86_64.zip -d MareAlta-0.4.3 &&
+cd MareAlta-0.4.3/MareAlta &&
 chmod +x mare-alta jogar.sh &&
 ./jogar.sh
 ```
@@ -28,16 +28,16 @@ chmod +x mare-alta jogar.sh &&
 **Para jogar de novo**, basta executar este comando.
 
 ```bash
-~/Downloads/MareAlta-0.4.2/MareAlta/jogar.sh
+~/Downloads/MareAlta-0.4.3/MareAlta/jogar.sh
 ```
 
 Mantenha `fonte.bin` junto ao executável. O progresso fica em `~/.mare-alta-v3`.
 
-### A Voz das Arquibancadas · PC 0.4.2
+### A Voz das Arquibancadas · PC 0.4.3
 
 Use fones e aproxime o carro das torcidas no Castelão. O som acompanha a direção do carro, fica abafado no cockpit e reage ao placar. Use **R** para desligar a rádio.
 
-As vozes locais se alternam em trechos de até 10 segundos, com batucadas entre as respostas. A versão pública usa batucadas sintetizadas. Quem tiver gravações próprias pode instalar o pacote local descrito no [guia](LEIA-ME.txt) e usar **T** ao volante para alternar entre as duas opções.
+As vozes locais se alternam em trechos de até 30 segundos, com batucadas entre as respostas. A versão pública usa batucadas sintetizadas. Quem tiver gravações próprias pode instalar o pacote local descrito no [guia](LEIA-ME.txt) e usar **T** ao volante para alternar entre as duas opções.
 
 ### Castelão e clima no PC
 
@@ -73,12 +73,12 @@ O APK já é o instalador. Abra o arquivo diretamente, sem descompactar.
 <details>
 <summary>Baixou o código-fonte pelo botão Code? Veja como compilar no Linux</summary>
 
-O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.4.2 com curl e unzip, execute em uma pasta de trabalho livre.
+O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.4.3 com curl e unzip, execute em uma pasta de trabalho livre.
 
 ```bash
-curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.4.2 -o MareAlta-fonte.zip &&
+curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.4.3 -o MareAlta-fonte.zip &&
 unzip -n MareAlta-fonte.zip &&
-cd MareAlta-pc-v0.4.2 &&
+cd MareAlta-pc-v0.4.3 &&
 sh build.sh &&
 sh jogar.sh
 ```

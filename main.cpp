@@ -272,7 +272,7 @@ void ui(){
  glBegin(7);col(ink,0);v(498,560);v(1280,560);col(ink,.9);v(1280,720);v(498,720);glEnd();
  txt(664,610,string(legendary()?"UNO COM ESCADA":names[C])+"    /    ETAPA "+num(data1.stage%3+1)+" DE 3",23,gold,4);
  if(garage){txt(664,577,num(activeMotor().kw*(1+cfgNow.motor*.129)*1.36)+" CV    /    "+num(activeMotor().mass)+" KG    /    "+num(specs[C].cylinders)+" CILINDROS",17,mint);}
- if(main1){rect(1080,31,132,41,ink,.90,10);txt(1112,43,"v0.4.2",18,mint,2);}
+ if(main1){rect(1080,31,132,41,ink,.90,10);txt(1112,43,"v0.4.3",18,mint,2);}
  if(main1&&sel==5){
   rect(480,455,800,117,ink,.93,18);
   txt(522,475,"CASTELÃO   /   CLÁSSICO-REI",25,mint,3);
