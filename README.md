@@ -1,6 +1,6 @@
-# Maré Alta · Android 0.3.2-mobile.1
+# Maré Alta · Android 0.3.2-mobile.2
 
-Primeira versão de teste para Android 8.0 ou posterior com OpenGL ES 3.0.
+Versão de teste para Android 8.0 ou posterior com OpenGL ES 3.0.
 O APK universal inclui ARM de 32 e 64 bits e x86_64. Funciona offline. A imagem mantém a proporção 16:9 e pode deixar margens em telas mais largas.
 
 ## Instalar e jogar
