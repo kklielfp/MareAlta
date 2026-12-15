@@ -1,20 +1,73 @@
-# Maré Alta · PC
+# Maré Alta
 
-Jogo de corrida em Fortaleza. Versão 0.3.2 para Linux x86-64, com C++17, SDL2 e OpenGL.
+Corra pela Beira-Mar de Fortaleza, explore 12 pontos da cidade e dispute o Rei da Orla. Jogue offline no Linux ou no Android.
 
-## Compilar e jogar
+## Baixar e jogar
 
-Instale g++, SDL2 e as bibliotecas OpenGL e EGL. Na raiz da branch PC, execute
+| Plataforma | Download direto | Requisitos |
+| --- | --- | --- |
+| **PC** | **[Baixar para Linux · ZIP](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.3.2/MareAlta-0.3.2-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
+| **Celular** | **[Baixar para Android · APK](https://github.com/kklielfp/MareAlta/releases/download/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
+
+[Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
+
+### Linux · Gentoo e outras distribuições
+
+Baixe o **ZIP para Linux** na tabela. Se o arquivo estiver em `~/Downloads`, copie este bloco no terminal para extrair e jogar.
 
 ```bash
-./build.sh
+cd ~/Downloads &&
+unzip -n MareAlta-0.3.2-Linux-x86_64.zip -d MareAlta-0.3.2 &&
+cd MareAlta-0.3.2/MareAlta &&
+chmod +x mare-alta jogar.sh &&
 ./jogar.sh
 ```
 
-Para testar sem abrir uma janela, execute `./mare-alta --teste` com suporte EGL sem superfície. Mantenha `fonte.bin` ao lado do executável.
+**Para jogar de novo**, basta executar este comando.
 
-Consulte o [guia de controles e modos](LEIA-ME.txt).
+```bash
+~/Downloads/MareAlta-0.3.2/MareAlta/jogar.sh
+```
 
-## Desenvolvimento
+Mantenha `fonte.bin` junto ao executável. O progresso fica em `~/.mare-alta-v3`.
 
-Esta branch usa o renderizador de desktop. A branch Android mantém seu próprio código e histórico. Trabalhe em diretórios separados com Git worktree. Para levar uma correção de uma plataforma à outra, adapte e teste a mudança na branch de destino.
+### Android
+
+1. Toque em **Baixar para Android** na tabela e abra o APK baixado.
+2. Toque em **Instalar** ou **Atualizar**. Se o Android pedir autorização, permita a instalação para o aplicativo que abriu o arquivo e revogue a permissão depois.
+3. Abra **Maré Alta** na horizontal. Para jogar com dois polegares, entre em **Ajustes** e toque em **Pedal manual** para ativar a aceleração automática.
+
+O APK já é o instalador. Abra o arquivo diretamente, sem descompactar.
+
+## Controles
+
+| Ação | Linux | Android |
+| --- | --- | --- |
+| Acelerar e frear ou dar ré | W e S | Gás e Freio |
+| Virar | A e D | Setas |
+| Drift | Espaço | Drift |
+| Nitro | Shift | Nitro |
+| Mudar câmera | C | Câm |
+| Mapa no Rolê Livre | Tab | Mapa |
+| Pausar | Esc | Pausa |
+
+[Guia do jogo no PC](LEIA-ME.txt) · [Android e transferência de progresso](https://github.com/kklielfp/MareAlta/blob/Android/README.md)
+
+<details>
+<summary>Baixou o código-fonte pelo botão Code? Veja como compilar no Linux</summary>
+
+O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.3.2 com curl e unzip, execute em uma pasta de trabalho livre.
+
+```bash
+curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.3.2 -o MareAlta-fonte.zip &&
+unzip -n MareAlta-fonte.zip &&
+cd MareAlta-pc-v0.3.2 &&
+sh build.sh &&
+sh jogar.sh
+```
+
+Se já extraiu o código da branch PC, abra a pasta que contém `build.sh` e execute `sh build.sh && sh jogar.sh`.
+
+A branch principal [PC](https://github.com/kklielfp/MareAlta/tree/PC) usa OpenGL de desktop. A branch [Android](https://github.com/kklielfp/MareAlta/tree/Android) tem histórico independente e usa OpenGL ES.
+
+</details>
