@@ -9,7 +9,7 @@ void world(Pt p,float range,float a,bool show,bool reflected){
  if(abs(dx)>range+90||abs(dz)>range+90)continue;
  if(dx*cos(a)+dz*sin(a)<-147&&!(j==0&&p.z<40))continue;
  glCallList(1+i*5+j);}
- signs(p,range);
+ turbines(p,range);signs(p,range);
  if(!reflected)people(p); }
  if(show||reflected||screen==7)return;
  int j=0;
@@ -51,7 +51,7 @@ void scene(){
  float arm=photo?rangePhoto:show?5.98:cam==0?6.48+.012*abs(me.s)+air*.27:cam==1?0:-1.06;
  if(intro>0)arm=6.48-intro*1.31;
  float cx=p.x-arm*cos(a),cz=p.z-arm*sin(a);
- if(!track&&!show&&!photo&&cam==0)while(arm>3.66&&!plaza(cx,cz)&&!(park(cx)&&cz>120&&cz<360)&&abs(remainder(cx,180.f))>12&&abs(remainder(cz,120.f))>12){arm-=.3;cx=p.x-arm*cos(a);cz=p.z-arm*sin(a);}
+ if(!track&&!show&&!photo&&cam==0)while(arm>3.66&&!plaza(cx,cz)&&!((park(cx)||duneRoad(cx))&&cz>120&&cz<360)&&abs(remainder(cx,180.f))>12&&abs(remainder(cz,120.f))>12){arm-=.3;cx=p.x-arm*cos(a);cz=p.z-arm*sin(a);}
  float cy=photo?altitude:show?1.46:cam==0?2.63:cam==1?1.19:1.07;
  float pitch=(show?5.7:cam?2.9:10.3)*pi/180;
  if(preview){cy=13;pitch=.035;}
@@ -90,7 +90,7 @@ void scene(){
  mat(6);slab(p.x,-565,3200,1044,-.044,white);mat(8);
  slab(p.x,445,3200,967,-.094,0xa39980);glEnd();}
  world(p,far1,a,show,false);
- if(!track&&p.z<100&&light>.22){glDepthMask(0);for(int i=0;i<blocks;i++)if(abs(p.x-i*180-90)<far1+94){place(i*180,0,0);glCallList(300);pop();}glDepthMask(1);}
+ if(!track&&p.z<100&&light>.22){glDepthMask(0);for(int i=0;i<blocks;i++)if(i!=39&&abs(p.x-i*180-90)<far1+94){place(i*180,0,0);glCallList(300);pop();}glDepthMask(1);}
  if(preview){glUseProgram(0);glBindTexture(3553,0);ortho();return;}
  if(!show)roadFx();
  if(show||photo||cam==0||intro>0){place(p.x,0,p.z,show?(screen==6?clock1*.44:0):me.a);car(C,cfgNow,spin,!show);

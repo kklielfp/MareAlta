@@ -6,7 +6,8 @@ const Shape shapes[]={
  {2.228,.911,1.45,.927,-1.79,-.91,.258,1.18,.335},
  {2.245,.968,1.272,.786,-2.043,-.835,.235,1.18,.354},
  {2.301,1.023,1.152,.698,-1.891,-.89,.152,1.27,.353},
- {1.837,.822,1.49,.894,-1.79,-1.57,.29,.99,.299}};
+ {1.837,.822,1.49,.894,-1.79,-1.57,.29,.99,.299},
+ {2.025,.803,1.475,.852,-1.89,-1.493,.452,1.053,.302}};
 bool braking=false;
 float lean=0,pitchBody=0,wheelAngle=0;
 void wheel(float r,int sign,int paint,int type,bool far){
@@ -19,16 +20,20 @@ void wheel(float r,int sign,int paint,int type,bool far){
  col(color);pt(R,a,z);pt(R,b,z);pt(S,b,q);pt(S,a,q);};
  ring(.99,-.146,.99,.094,0x11131a);ring(1,.093,.89,.126,0x202129);
  ring(.89,.126,.697,.127,0x13151c);ring(.70,.128,.647,.13,paint);
+ if(type==6){ring(.65,.129,.60,.147,paint);ring(.60,.147,.52,.142,0x767b80);
+ ring(.52,.142,.40,.145,i%4<2?0x25282b:paint);ring(.40,.145,.30,.166,paint);
+ ring(.30,.166,.25,.169,0x555458);ring(.25,.169,0,.18,i%4?0xa1a8ad:0x767a7c);continue;}
  ring(.65,.115,0,.115,0x242734);
  if(!far){ring(.565,.118,.274,.118,0x656673);ring(.207,.138,0,.138,paint);
  if(i%(type>2?4:8)<(type>2?1:2)){col(paint);pt(.68,a,.131);pt(.68,b,.131);pt(.119,b+.23,.14);pt(.119,a+.23,.14);}}
  }
  mat(0);glEnd();}
+#include "brasilia.hpp"
 void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
- int c=rgb(cfg.paint),stripe=rgb(cfg.accent);
+ int c=type==6&&cfg.paint==2?0xffd505:rgb(cfg.paint),stripe=rgb(cfg.accent);
  auto g=shapes[type];float L=g.L,w=g.w,h=g.h,b=g.b;
  bool sport=type==3||type==4;bool ladder=type==5&&cfg.wing;if(type==5)cfg.wing=0;
- float axle=L*.656;
+ float axle=type==6?1.2f:L*.656f;
  // Soft contact shadow with a denser centre.
  if(!far){glDepthMask(0);glBegin(7);mat(11);
  for(int i=0;i<5;i++){
@@ -37,6 +42,7 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  mat(0);glEnd();glDepthMask(1);}
  glPushMatrix();if(player){glRotatef(lean,1,0,0);glRotatef(pitchBody,0,0,1);}
  glBegin(7);mat(4);
+ if(type==6)brasilia(cfg,c,stripe,player&&braking,far);else{
  struct Belt {float x,y,width;};
  Belt shape[]={{-L+.087f,.15,w*.9f},{-L,.267,w*.969f},{-L,.47,w*.997f},{-L+.028f,b-.12f,w},{-L+.095f,b-.04f,w*.96f},{-L+.21f,b,w*.89f}};
  float front[]={L-.07f,L,L,L-.038f,L-.255f,L-.69f};
@@ -82,6 +88,9 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  box(.65,b+.04,s*(w+.068),.17,.095,.194,c);
  mat(5);box(.556,b+.05,s*(w+.07),.022,.073,.143,ink);
  mat(11);box(-.38,b-.125,s*(w+.001),.16,.026,.012,0x242636);
+ if(!far){for(float x:{-.515f,.766f})box(x,.259,s*w,.012,b-.276,.01,0x393942);
+ box(.106,b-.038,s*w,1.27,.019,.015,0x88919b);
+ if(sport)for(int l=0;l<3;l++)box(.86+.065*l,b-.246,s*w,.032,.114,.022,ink);}
  box(0,.149,s*w,.94*L,.093,.052,0x171923);
  if(cfg.pattern==2)box(0,.346,s*(w-.004),L*1.54,.115,.016,stripe);
  if(sport){col(0x181a22);v(-1,.27,s*(w+.01));v(-.8,.54,s*(w+.01));v(-.32,.59,s*(w+.01));v(-.62,.27,s*(w+.01));}
@@ -107,12 +116,48 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  box(-L-.002,b-.243,0,.074,.168,1.47,0x160f18);
  box(-L-.011,.16,0,.05,.116,1.53,0x14141b);
  box(L,.216,0,.024,.164,1.31,0x090e17);
- if(sport){mat(7);box(-L-.047,b-.168,0,.021,.028,1.44,0xe91324);}
+ if(type==2&&!far){
+ for(int s:{-1,1}){
+  box(-.97,b-.114,s*w,.127,.033,.017,0xb1b5bd);
+  box(-.49,.291,s*w,.012,b-.31,.015,ink);
+  box(-.46,b+.04,s*(w*.868),.055,h-b-.15,.042,ink);}
+ }
+ if(!far){
+  // Separate fascia, grille slats and amber indicators.
+  mat(11);box(L+.01,.372,0,.061,.175,sport?.56:.727,0x0d1219);
+  for(int k=0;k<3;k++)box(L+.044,.4+.052*k,0,.011,.012,sport?.52:.7,0x636875);
+  for(int s:{-1,1}){
+   box(L+.024,.37,s*.528,.059,.139,.416,0x1a2028);
+   mat(7);box(L+.059,.409,s*.522,.014,.062,.297,0xe7eff9);
+   box(L+.059,.404,s*.702,.014,.058,.05,0xf89927);mat(11);
+   if(type==1||type==2){
+    box(-L-.049,b-.222,s*.733,.01,.093,.046,0xf18e21);
+    box(-L-.05,b-.222,s*.36,.012,.029,.066,0xeceadd);}
+  }
+ }
+ if(type==4){mat(7);box(-L-.047,b-.168,0,.021,.028,1.44,0xe91324);}
  for(int s:{-1,1}){
  mat(7);bool stop=player&&braking;
+ int red=stop?0xff5932:0xdb0e18;
+ if(type==3){
+  for(float offset:{.436f,.649f})for(int j=0;j<16;j++){
+   auto lens=[&](int a,float r){v(-L-.066,b-.152+r*cos(a*pi/8),s*offset+r*sin(a*pi/8));};
+   col(red);lens(j,.091);lens(j+1,.091);lens(j+1,stop?.011:.049);lens(j,stop?.011:.049);}
+ }else if(type==4){
+  for(int k=0;k<3;k++)box(-L-.068,b-.232+k*.019,s*(.438+k*.111),.024,.079,.05,red);
+ }else if(type==1){
+  for(int k=0;k<2;k++)box(-L-.064,b-.224+.083*k,s*.54,.018,.035,.362,red);
+  box(-L-.064,b-.211,s*.707,.019,.078,.028,red);
+ }else if(type==2){
+  box(-L-.066,b-.182,s*.502,.019,.092,.363,red);
+  box(-L-.066,b-.233,s*.637,.02,.047,.091,0xfe8b14);
+ }else if(type==5){
+  box(-L-.083,.524,s*.64,.023,.175,.135,red);
+  box(-L-.086,.551,s*.64,.024,.037,.127,white);
+ }else{
  box(-L-.047,b-.193,s*.512,.023,stop?.087:.047,.421,stop?0xff5a40:0xed0a19);
  box(-L-.048,b-.226,s*.695,.022,.089,.042,0xdf0a11);
- box(-L-.049,b-.236,s*.568,.023,.019,.226,0xef2024);
+ box(-L-.049,b-.236,s*.568,.023,.019,.226,0xef2024);}
  box(L+.003,.4,s*.533,.047,.054,.35,0xe5f5ff);
  mat(11);box(-L-.016,.158,s*.61,.12,.09,.16,0x98989a);
  box(-L-.08,.17,s*.61,.015,.068,.132,0x14141a);
@@ -153,6 +198,7 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  for(int s:{-1,1}){box(s*.64,.25,0,.076,.018,.81,0xff6400);
  for(int j:{-1,1})box(s*.64,-.035,j*.397,.076,.31,.025,0xff6400);}
  glEnd();pop();glBegin(7);}}
+ }
  mat(0);glEnd();pop();
  for(int s:{-1,1})for(int j:{-1,1}){
  place(j*axle,g.wheel+.012,s*(w-.084),player&&j==1?wheelAngle:0);

@@ -10,7 +10,7 @@ void signs(Pt player,float range){
  glEnd();
  glTranslatef(-.146,6.91,4.06);glRotatef(-90,0,1,0);glScalef(.02,-.02,.02);
  uniform4("frame",widthPx,heightPx,0,1);glBindTexture(3553,0);
- txt(0,0,i<2?"PRAIA DE IRACEMA":i<4?"MEIRELES":i<6?"FEIRINHA":i<8?"IRACEMA   <":i<11?"MUCURIPE":i<13?"FAROL":i<21?"PARQUE DO COCÓ":i<30?"PRAIA DO FUTURO":"MIRANTE",21,white);
+ txt(0,0,i<2?"PRAIA DE IRACEMA":i<4?"MEIRELES":i<6?"FEIRINHA":i<8?"IRACEMA   <":i<11?"MUCURIPE":i<13?"FAROL":i<21?"PARQUE DO COCÓ":i<30?"PRAIA DO FUTURO":i<34?"MIRANTE":i<38?"JANGADAS":i<40?"PONTE DA FOZ":i<45?"SABIAGUABA":"PARQUE EÓLICO",21,white);
  txt(0,36,i==33?"CENTRO    >":"AV. BEIRA-MAR",16,white);
  uniform4("frame",widthPx,heightPx,mirrorActive,0);glBindTexture(3553,1);mat(0);pop();}}
 void particles(float angle1,Pt p){

@@ -1,7 +1,7 @@
 void validateExpansion(){
  data1=Save{};sunMode=1;weather=1;cam=0;quality=1;cycle=0;clock1=0;
  menu(0);sel=6;key(40);assert(atlas);shot("guia.ppm");
- key(41);sel=7;key(40);assert(screen==2);key(4);assert(legendary());shot("uno.ppm");
+ key(41);sel=7;key(40);assert(screen==2);key(4);assert(C==6);key(4);assert(legendary());shot("uno.ppm");
  sel=5;key(7);assert(!legendary());key(7);assert(legendary());key(41);
  sel=4;key(40);assert(screen==0&&!royal);
  start(2);B keys[512]={};keys[26]=1;int oldCash=data1.cash;
@@ -40,7 +40,7 @@ void validateExpansion(){
  printf("Rei da Orla: %d portais em %.1fs. Venceu %d / classificado %d\n",me.goal,elapsed,won,data1.qualified);
  assert(won&&data1.qualified);
  Save loadedSave;FILE*vf=fopen(path.c_str(),"rb");assert(vf&&fread(&loadedSave,sizeof(Save),1,vf)==1);fclose(vf);
- assert(loadedSave.qualified&&loadedSave.visits==4095&&loadedSave.royal>0);
+ assert(loadedSave.qualified&&loadedSave.visits==(1u<<totalSites)-1&&loadedSave.royal>0);
  data1.qualified=0;elapsed=210;finish(true);assert(!data1.qualified);
  elapsed=201;finish(false);assert(!data1.qualified);
  elapsed=209.98;finish(true);assert(data1.qualified);

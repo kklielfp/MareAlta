@@ -2,7 +2,7 @@
 // carries a surface ID. Position is converted back to world space for lighting.
 const char *vertex=R"GLSL(#version 120
 uniform vec4 view,eye,env,meteo;
-varying vec3 p,sculptNormal;
+varying vec3 p,sculptNormal,relativePos;
 varying vec4 base;
 varying vec2 mat;
 void main(){
@@ -17,14 +17,14 @@ void main(){
  vec4 q=gl_ModelViewMatrix*pos;
  gl_Position=gl_ProjectionMatrix*q;
  float z=q.z*view.w-q.y*view.z;
- p=eye.xyz+vec3(-view.y*q.x-view.x*z, q.y*view.w+q.z*view.z, view.x*q.x-view.y*z);
- sculptNormal=gl_Normal; base=gl_Color;mat=gl_MultiTexCoord0.xy;
+ relativePos=vec3(-view.y*q.x-view.x*z, q.y*view.w+q.z*view.z, view.x*q.x-view.y*z);
+ p=eye.xyz+relativePos;sculptNormal=gl_Normal; base=gl_Color;mat=gl_MultiTexCoord0.xy;
 }
 )GLSL";
 const char *fragment=R"GLSL(#version 120
 uniform vec4 eye,env,head,frame,meteo;
 uniform sampler2D noiseMap,mirror;
-varying vec3 p,sculptNormal;
+varying vec3 p,sculptNormal,relativePos;
 varying vec4 base;
 varying vec2 mat;
 float noise2d(vec2 q){return texture2D(noiseMap,q).r;}
@@ -57,12 +57,18 @@ void main(){
    if(high>.5)f+=.12*noise2d(st*11.);
    float clouds=smoothstep(1.02-.37*cloud,1.34-.21*cloud,f)*smoothstep(.005,.14,h);
    c=mix(c,mix(vec3(.15,.17,.23),vec3(1.,.936,.83)-cloud*.44,day)+flash*.35,clouds*.9);
+   if(high>.5){
+    float silver=pow(sat(1.-abs(clouds-.46)*1.9),2.);
+    c+=vec3(1.,.72,.42)*(.17*silver+.32*pow(spec,5.))*day*(1.-cloud);
+    c*=1.-.19*clouds*smoothstep(1.24,1.71,f);
+    c+=vec3(.52,.19,.064)*exp(-h*8.)*day*(1.-cloud);
+   }
    float glow=pow(spec,14.)*.31+pow(spec,250.)*.7+smoothstep(.99928,.99948,spec);
    c+=glow*mix(vec3(.36,.45,.61),vec3(1.,.73,.39),day)*(1.-cloud*.97)*(1.-.7*clouds);
    if(day<.4)c+=step(.998,hash(floor(ray.xy*570.)))*(.4-day)*smoothstep(.1,.6,h);
    gl_FragColor=vec4(c,1.);return;
  }
- vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+ vec3 n=normalize(cross(dFdx(relativePos),dFdy(relativePos)));
  vec3 refl=reflect(ray,n);
  vec3 illumination=mix(vec3(.29,.36,.55),vec3(1.0,.944,.86),day);
  illumination*=1.-cloud*.23;illumination+=flash*.3;
@@ -78,6 +84,9 @@ void main(){
    if(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.){
       float a=(st.x-2160.)*.0174532925;
       r=abs(st.y-240.-29.*sin(a)*sin(a)*cos(a));}
+   if(st.x>=7200.&&st.x<=8100.&&abs(st.y-240.)<50.){
+     float wave=sin((st.x-7200.)*.0174532925);
+     r=abs(st.y-240.-17.*wave*abs(wave));}
    float lane=(r<u)?r:u;
    float along=(r<u)?st.x:st.y;
    bool circuit=mat.y>20.;
@@ -123,7 +132,7 @@ void main(){
    float pole=length(vec2(mod(st.x+12.,24.)-12.,lane-9.));
    float baseX=floor((st.x+12.)/24.)*24.;
    float local=mod(baseX,180.);
-   if(!circuit&&local>=17.&&local<=163.&&r<u&&!freeLot&&!(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.))
+   if(!circuit&&local>=17.&&local<=163.&&r<u&&!freeLot&&!(st.x>=7200.&&st.x<=8100.&&abs(st.y-240.)<50.)&&!(st.x>2160.&&st.x<3960.&&abs(st.y-240.)<50.))
    c+=vec3(1.,.68,.31)*exp(-.038*pole*pole)*(.35-.33*day);
  }else if(id==3){
    // Curtain walls with independent panes, railings and lit apartments.
@@ -138,24 +147,55 @@ void main(){
    if(t.x<.046||t.x>.96||t.y>.94)c=wall*.82;
    if(mat.y>.5&&t.y<.4)c=mix(c,wall,.39);
    if(t.y<.19)c*=.72;
+   if(high>.5){
+     float az=atan(refl.x,refl.z)*4.;
+     float line=.08+.42*hash(vec2(floor(az),17.));
+     float buildings=1.-smoothstep(line-.013,line+.013,refl.y);
+     float panes=step(.19,fract(az*6.))*step(.15,fract(refl.y*23.));
+     if(t.x>.05&&t.x<.95&&t.y>.2&&t.y<.93){
+      c*=1.-buildings*(.21+.14*panes);
+      c+=mix(horizon,sky,sat(refl.y*2.))*(1.-buildings)*.28;
+      c+=vec3(.46,.29,.115)*(1.-day)*step(.52,rand)*smoothstep(.34,.92,t.y);
+     }
+     c*=.66+.34*smoothstep(.0,.35,1.-t.y);
+   }
  }else if(id==4||id==5){
    // Clear coat and automotive glass.
    float fr=pow(1.-abs(dot(ray,n)),3.);
    vec3 reflection=mix(vec3(.036,.057,.088),horizon,smoothstep(-.21,.05,refl.y));
    reflection=mix(reflection,sky,smoothstep(.05,.66,refl.y));
    if(refl.z>0.&&refl.y<.64)reflection*=.42+.22*step(.44,fract(refl.x*12.));
+   if(high>.5){
+    float az=atan(refl.z,refl.x)*6.5;
+    float tower=hash(vec2(floor(az),3.));
+    float gap=smoothstep(.0,.025,fract(az));
+    float height=.08+.48*tower*gap;
+    float band=smoothstep(-.09,.0,refl.y)*(1.-smoothstep(height-.018,height,refl.y));
+    float win=step(.22,fract(az*5.))*step(.23,fract(refl.y*26.));
+    reflection=mix(reflection,vec3(.09,.17,.27)*(.28+.6*day)+win*vec3(.22,.145,.065)*(1.-day),band*.86);
+    reflection+=vec3(.29,.32,.34)*smoothstep(.39,.72,refl.y)*day*noise2d(refl.xz*.12);
+   }
    float hot=pow(sat(dot(refl,sun)),79.);
    if(id==4){
-     c=c*illumination*(.46+.42*max(n.y,0.)+.38*sat(dot(n,sun)))+reflection*(.14+.39*fr);
+     c=c*illumination*(.51+.32*max(n.y,0.)+.33*sat(dot(n,sun)))+reflection*(.105+.49*fr);
      c+=vec3(.14,.16,.2)*pow(sat(1.-abs(refl.y-.04)),28.)*(.42+day*.55);
    }
-   else c=vec3(.022,.044,.066)+reflection*(.31+.55*fr);
+   else c=vec3(.022,.044,.066)+reflection*(.42+.49*fr);
    c+=vec3(1.,.88,.68)*hot*.89;
  }else if(id==6){
    vec2 w=p.xz*vec2(.015,.07)+vec2(0.,sec*.012);
    float rip=noise2d(w)+noise2d(w*2.4-sec*.007)*.41;
    c=mix(vec3(.016,.47,.55),sky,sat(rip-.13))*(.48+.52*day);
    c+=vec3(1.,.78,.57)*pow(spec,9.)*smoothstep(.74,.98,rip);
+   if(high>.5){
+    float swell=noise2d(w*vec2(2.1,4.)+sec*.016);
+    float small=noise2d(p.xz*vec2(.075,.62)-sec*.042);
+    float glint=sat(.53*rip+.38*swell+.34*small);
+    c=mix(c,vec3(.014,.205,.29)*(.32+.68*day),smoothstep(42.,160.,-p.z)*.85);
+    c+=vec3(.99,.87,.54)*pow(glint,10.)*(.14+1.74*pow(spec,7.))*day;
+    float surf=sin(p.z*1.65+sec*1.41+rip*6.+swell*3.);
+    c+=.46*smoothstep(.72,1.,surf)*(1.-smoothstep(43.,58.,-p.z))*day*step(p.z,-41.);
+   }
    c+=.55*(1.-smoothstep(.1,1.4,abs(p.z+42.+rip*2.+sin(sec*.8))));
  }else if(id==7){c*=1.22;}
  else if(id==8){c*=illumination*(.68+.37*noise2d(p.xz*.05));}
@@ -185,6 +225,12 @@ void main(){
    c=(c*(.68+noise2d(uv*.13)*.37+noise2d(uv*.027)*.26)+.037*seam)*illumination;
  }else c*=illumination*shade;
  float haze=smoothstep(.05,1.,len/eye.w*(1.+.43*rain));
+ if(high>.5){
+   c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.105);
+   c+=.095*c*(1.-c)*(2.*c-1.);
+   fog+=vec3(.12,.055,.012)*day*pow(spec,5.);
+   haze=max(haze,.155*smoothstep(12.,146.,len));
+ }
  gl_FragColor=vec4(mix(c,fog,haze),alpha);
 }
 )GLSL";

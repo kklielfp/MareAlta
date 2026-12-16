@@ -1,4 +1,4 @@
-constexpr int blocks=34,X=180*blocks,Z=480;
+constexpr int blocks=48,X=180*blocks,Z=480;
 struct Site{const char* name;float x,z;};
 constexpr Site sights[]={
  {"Ponte dos Ingleses",243,0},{"Dragão do Mar",453,120},
@@ -6,10 +6,14 @@ constexpr Site sights[]={
  {"Jardim Japonês",1152,0},{"Estátua de Iracema",1377,0},
  {"Mercado dos Peixes",1701,0},{"Farol do Mucuripe",2079,0},
  {"Parque do Cocó",3060,240},{"Praia do Futuro",4959,0},
- {"Pista de drift",5670,180},{"Mirante do Sol",6057,0}};
+ {"Pista de drift",5670,180},{"Mirante do Sol",6057,0},
+ {"Porto das Jangadas",6390,0},{"Ponte da Foz",7110,0},
+ {"Dunas da Sabiaguaba",7650,120},{"Parque Eólico",8370,240}};
 constexpr int totalSites=sizeof(sights)/sizeof(Site);
 bool park(float x){return x>=2160&&x<=3960;}
+bool duneRoad(float x){return x>=7200&&x<=8100;}
 float bend(float x){
+ if(duneRoad(x)){float v=sin((x-7200)*pi/180);return 17*v*abs(v);}
  if(!park(x))return 0;
  return 29*sin((x-2160)*pi/180)*sin((x-2160)*pi/180)*cos((x-2160)*pi/180);}
 bool plaza(float x,float z){return x>5580&&x<5760&&z>=120&&z<=240;}
@@ -21,8 +25,12 @@ bool valid(Pt q){
  return abs(remainder(q.z,120.f))<9.8;}
 bool goodPole(int x,int row){
  int b=x%180;
- return b>=17&&b<=163&&!(row==2&&park(x))&&!(x>5580&&x<5760&&(row==1||row==2));}
+ return b>=17&&b<=163&&!(row==2&&(park(x)||duneRoad(x)))&&!(x>5580&&x<5760&&(row==1||row==2));}
 const char* area(Pt p){
+ if(p.x>=8100)return "PARQUE EÓLICO";
+ if(p.x>=7200)return "SABIAGUABA";
+ if(p.x>=6840)return "FOZ DO COCÓ";
+ if(p.x>=6120)return "JANGADAS";
  if(park(p.x)&&p.z>=120)return "COCÓ";
  if(p.x>5550&&p.x<5780&&p.z>90&&p.z<260)return "PISTA DE DRIFT";
  if(p.x<675)return "IRACEMA";

@@ -36,6 +36,7 @@ void people(Pt p){
  glBegin(7);
  for(int k=max(0,int(p.x/22)-6);k<min(X/22,int(p.x/22)+7);k++){
  float t=clock1*(k%2?1:-1)+k*4,x=k*22+10+8*sin(t*.16),z=-14.92+.18*sin(k);
+ if(x>=7020&&x<7200)continue;
  float sway=.32*sin(t*6)*cos(t*.16);
  int shirt=rgb(k%8);
  for(int j:{-1,1}){

@@ -25,7 +25,7 @@ void validateClimate(){
 }
 void validate04(){
  using namespace arena;
- static_assert(sizeof(Save)==584);
+ static_assert(sizeof(Save)==584+sizeof(Custom));
  B k[512]={};
  validateClimate();
  Save restored;FILE*f=fopen(path.c_str(),"rb");

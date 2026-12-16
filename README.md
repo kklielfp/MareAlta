@@ -1,14 +1,18 @@
 # Maré Alta
 
-Corra pela Beira-Mar de Fortaleza, explore 12 pontos da cidade e dispute o Rei da Orla. Jogue offline no Linux ou no Android.
+**Sabiaguaba · PC 0.5.0 alpha** · Corrida e exploração offline em Fortaleza.
 
-No **PC 0.4.3**, a vitória no Rei da Orla em menos de 3min30s libera o **Castelão**. A classificação da versão anterior continua valendo. O Android segue na edição 0.3.2-mobile.2.
+[Baixar para Linux x86-64](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.5.0/MareAlta-0.5.0-Linux-x86_64.zip) · [Ver a release e o SHA-256](https://github.com/kklielfp/MareAlta/releases/tag/pc-v0.5.0)
+
+![Brasília amarela junto às jangadas ao pôr do sol](docs/Brasilia-Amarela.png)
+
+Na **Garagem**, use **A/D** na primeira linha para escolher a **Brasília 1600**. A cor 3 é o amarelo original. Para tirar fotos, pressione **F2** ao volante e gire a câmera com **A/D**.
 
 ## Baixar e jogar
 
 | Plataforma | Download direto | Requisitos |
 | --- | --- | --- |
-| **PC** | **[Linux com torcidas · ZIP](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/pc-v0.4.3-torcidas/MareAlta-0.4.3-Torcidas-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
+| **PC** | **[Linux com torcidas · ZIP](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.5.0/MareAlta-0.5.0-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
 | **Celular** | **[Baixar para Android · APK](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
 
 [Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
@@ -19,8 +23,8 @@ Baixe o **ZIP para Linux com torcidas** na tabela. Se o arquivo estiver em `~/Do
 
 ```bash
 cd ~/Downloads &&
-unzip -n MareAlta-0.4.3-Torcidas-Linux-x86_64.zip -d MareAlta-0.4.3-Torcidas &&
-cd MareAlta-0.4.3-Torcidas/MareAlta &&
+unzip -n MareAlta-0.5.0-Linux-x86_64.zip -d MareAlta-0.5.0 &&
+cd MareAlta-0.5.0/MareAlta &&
 chmod +x mare-alta jogar.sh &&
 ./jogar.sh
 ```
@@ -28,10 +32,25 @@ chmod +x mare-alta jogar.sh &&
 **Para jogar de novo**, basta executar este comando.
 
 ```bash
-~/Downloads/MareAlta-0.4.3-Torcidas/MareAlta/jogar.sh
+~/Downloads/MareAlta-0.5.0/MareAlta/jogar.sh
 ```
 
-Mantenha `fonte.bin` e a pasta `torcidas/` junto ao executável. O progresso fica em `~/.mare-alta-v3`.
+Mantenha `fonte.bin` e a pasta `torcidas/` junto ao executável. Ao abrir a versão 0.5.0 pela primeira vez, o jogo importa o progresso de `~/.mare-alta-v3` para `~/.mare-alta-v4` e preserva o arquivo antigo.
+
+### Da orla às dunas
+
+O mapa principal agora tem **8,64 km e 16 destinos**. No Rolê Livre, abra o mapa com **Tab**, escolha um ponto com **W/S** e pressione **Enter** para viajar. Cada descoberta vale R$ 250 na primeira visita.
+
+| Ponto | O que explorar |
+| --- | --- |
+| 13 · Porto das Jangadas | Píer e velas coloridas |
+| 14 · Ponte da Foz | Estais e iluminação refletida no asfalto molhado |
+| 15 · Dunas da Sabiaguaba | Curvas na avenida paralela ao sul |
+| 16 · Parque Eólico | Turbinas em movimento |
+
+![Brasília amarela atravessando a Ponte da Foz à noite na chuva](docs/Ponte-da-Foz.png)
+
+O Castelão continua como mapa separado. O Android permanece na versão 0.3.2-mobile.2.
 
 ### A Voz das Arquibancadas · PC 0.4.3
 
@@ -73,12 +92,12 @@ O APK já é o instalador. Abra o arquivo diretamente, sem descompactar.
 <details>
 <summary>Baixou o código-fonte pelo botão Code? Veja como compilar no Linux</summary>
 
-O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.4.3 com curl e unzip, execute em uma pasta de trabalho livre.
+O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.5.0 com curl e unzip, execute em uma pasta de trabalho livre.
 
 ```bash
-curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.4.3-torcidas -o MareAlta-fonte.zip &&
+curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.5.0 -o MareAlta-fonte.zip &&
 unzip -n MareAlta-fonte.zip &&
-cd MareAlta-pc-v0.4.3-torcidas &&
+cd MareAlta-pc-v0.5.0 &&
 sh build.sh &&
 sh jogar.sh
 ```

@@ -29,7 +29,7 @@ void panel(){
  if(stadium)matchHUD();
  else{
  if(mode==2){
- txt(48,139,"TAB   MAPA   /   "+num(__builtin_popcount(data1.visits))+" DE 12",15,mint);
+ txt(48,139,"TAB   MAPA   /   "+num(__builtin_popcount(data1.visits))+" DE 16",15,mint);
  }else if(royal)txt(48,133,"META   < 03:30.00",18,gold);
  // Race map
  rect(34,537,304,143,ink,.79);
@@ -84,19 +84,19 @@ void panel(){
 }
 void drawAtlas(){
  rect(0,0,1280,720,0x060e1b,.96);txt(63,44,"GUIA DA ORLA",44,white,6);
- txt(67,106,"FORTALEZA    /    6,12 KM                                      R$ 250 POR DESCOBERTA",18,mint);
- txt(980,63,num(__builtin_popcount(data1.visits))+" / 12 VISITADOS",20,gold);
+ txt(67,106,"FORTALEZA    /    8,64 KM                                      R$ 250 POR DESCOBERTA",18,mint);
+ txt(980,63,num(__builtin_popcount(data1.visits))+" / 16 VISITADOS",20,gold);
  rect(64,161,1150,38,0x15556d);
  txt(490,172,"OCEANO ATLÂNTICO",15,0x95e6f3);
- for(int i=0;i<=blocks;i++)rect(64+i*33.8,211,2,95,0x344b64);
+ for(int i=0;i<=blocks;i++)rect(64+i*1149.f/blocks,211,2,95,0x344b64);
  for(int i=0;i<5;i++)rect(64,211+i*23.4,1150,2,0x49617c);
  for(int i=0;i<totalSites;i++){
  auto t=sights[i];float x=65+t.x*1149/X,y=212+t.z*.195;
  if(i==selectedSite)disk(x,y,18,white);
  disk(x,y,14,selectedSite==i?mint:data1.visits&(1u<<i)?0x239d95:0xfabd5a);
  txt(x-(i<9?4:9),y-5,num(i+1),13,ink);
- float u=67+i/6*575,h=346+i%6*43;
- if(i==selectedSite)rect(u-5,h-9,538,38,mint,1,6);
+ float u=67+i/8*575,h=329+i%8*36;
+ if(i==selectedSite)rect(u-5,h-9,538,33,mint,1,6);
  int c=i==selectedSite?ink:white;
  txt(u+11,h,num(i+1),17,c);txt(u+62,h,t.name,20,c);
  txt(u+404,h+3,data1.visits&(1u<<i)?"VISITADO":"EXPLORAR",14,i==selectedSite?ink:data1.visits&(1u<<i)?mint:gold);}
