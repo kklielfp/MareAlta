@@ -60,7 +60,7 @@ As vozes locais se alternam em trechos de até 30 segundos, com batucadas entre 
 
 ### Castelão e clima no PC
 
-![Caju 1.0 diante do Castelão durante a chuva, com as torcidas dos dois lados da pista](docs/castelao.jpg)
+![Largada em Rolê Livre diante do Castelão durante a chuva, com as torcidas dos dois lados da pista](docs/castelao.webp)
 
 - No menu, selecione **Castelão**. Use **A/D** e **Enter** para disputar duas voltas contra cinco rivais ou explorar o circuito em **Rolê Livre**.
 - Para se classificar, vença o **Rei da Orla** em menos de 210 segundos. Se usar o Uno, retire a escada na garagem antes da classificatória.
