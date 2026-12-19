@@ -14,10 +14,10 @@ Na **Garagem**, use **A/D** na primeira linha para escolher a **Brasília 1600**
 
 ## Baixar e jogar
 
-| Plataforma | Download direto | Requisitos |
+| Plataforma | Download | Requisitos |
 | --- | --- | --- |
 | **PC** | **[Linux com torcidas · ZIP](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.6.1/MareAlta-0.6.1-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
-| **Celular** | **[Baixar para Android · APK](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
+| **Celular** | **[Android 0.4.0 · APK de teste](https://github.com/kklielfp/MareAlta/blob/Android/README.md#instalar-e-jogar)** | Android 8.0 ou superior, OpenGL ES 3.0 |
 
 [Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
 
@@ -56,7 +56,7 @@ O mapa principal agora tem **8,64 km e 18 destinos**. No Rolê Livre, abra o map
 
 ![Brasília amarela atravessando a Ponte da Foz à noite na chuva](docs/Ponte-da-Foz.png)
 
-O Castelão continua como mapa separado. O Android permanece na versão 0.3.2-mobile.2.
+O Castelão continua como mapa separado.
 
 ### A Voz das Arquibancadas · PC 0.4.3
 
@@ -75,7 +75,9 @@ As vozes locais se alternam em trechos de até 30 segundos, com batucadas entre 
 
 ### Android
 
-1. Toque em **Baixar para Android** na tabela e abra o APK baixado.
+**Antes de atualizar:** use **Ajustes → Exportar** e guarde o arquivo fora da pasta do jogo. A assinatura do APK mudou. Se o Android pedir para desinstalar a versão anterior, confira o backup primeiro.
+
+1. Siga as [instruções do Android 0.4.0](https://github.com/kklielfp/MareAlta/blob/Android/README.md#instalar-e-jogar) para baixar e abrir o APK.
 2. Toque em **Instalar** ou **Atualizar**. Se o Android pedir autorização, permita a instalação para o aplicativo que abriu o arquivo e revogue a permissão depois.
 3. Abra **Maré Alta** na horizontal. Para jogar com dois polegares, entre em **Ajustes** e toque em **Pedal manual** para ativar a aceleração automática.
 
