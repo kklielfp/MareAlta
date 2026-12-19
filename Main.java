@@ -29,9 +29,12 @@ public class Main extends Activity implements GLSurfaceView.Renderer {
  public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)immersive();}
  public void onCreate(Bundle b){
   super.onCreate(b);immersive();
-  try(InputStream in=getAssets().open("fonte.bin");OutputStream out=openFileOutput("fonte.bin",MODE_PRIVATE)){
-   byte[] buf=new byte[16384];int n;while((n=in.read(buf))>0)out.write(buf,0,n);
-  }catch(IOException err){notice("Falha ao carregar fonte");finish();return;}
+  try{
+   new java.io.File(getFilesDir(),"torcidas").mkdirs();
+   for(String name:new String[]{"fonte.bin","torcidas/tuf.wav","torcidas/cearamor.wav","torcidas/vaias.wav","torcidas/gol.wav"})
+   try(InputStream in=getAssets().open(name);OutputStream out=new FileOutputStream(new File(getFilesDir(),name))){
+   byte[] buf=new byte[16384];int n;while((n=in.read(buf))>0)out.write(buf,0,n);}
+  }catch(IOException err){notice("Falha ao carregar recursos");finish();return;}
   game=new GLSurfaceView(this);game.setKeepScreenOn(true);
   game.setEGLContextClientVersion(3);game.setEGLConfigChooser(8,8,8,8,24,0);
   game.setPreserveEGLContextOnPause(true);game.setRenderer(this);
@@ -73,8 +76,8 @@ public class Main extends Activity implements GLSurfaceView.Renderer {
   mixer=new Thread(()->{
    AudioTrack track=null;
    try{
-    int size=AudioTrack.getMinBufferSize(44100,4,2);
-    track=new AudioTrack(AudioManager.STREAM_MUSIC,44100,4,2,Math.max(8192,size),AudioTrack.MODE_STREAM);
+    int size=AudioTrack.getMinBufferSize(44100,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT);
+    track=new AudioTrack(AudioManager.STREAM_MUSIC,44100,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT,Math.max(8192,size),AudioTrack.MODE_STREAM);
     short[] buf=new short[1024];track.play();
     while(playing){sound(buf);if(track.write(buf,0,1024)<0)break;}
    }catch(RuntimeException ex){android.util.Log.w("MareAlta","Audio",ex);}
@@ -103,10 +106,10 @@ public class Main extends Activity implements GLSurfaceView.Renderer {
   android.net.Uri uri=data.getData();
   if(request==1){
    try(InputStream in=getContentResolver().openInputStream(uri)){
-    byte[] buf=new byte[585];int total=0,n;
-    while(total<585&&(n=in.read(buf,total,585-total))>0)total+=n;
-    if(total!=584){notice("Arquivo incompatível");return;}
-    game.queueEvent(()->{boolean ok=putSave(java.util.Arrays.copyOf(buf,584));runOnUiThread(()->notice(ok?"Progresso importado":"Arquivo incompatível"));});
+    byte[] buf=new byte[773];int total=0,n;
+    while(total<773&&(n=in.read(buf,total,773-total))>0)total+=n;
+    if(total!=584&&total!=676&&total!=772){notice("Arquivo incompatível");return;}
+    final int size=total;game.queueEvent(()->{boolean ok=putSave(java.util.Arrays.copyOf(buf,size));runOnUiThread(()->notice(ok?"Progresso importado":"Arquivo incompatível"));});
    }catch(Exception e){notice("Falha ao abrir o arquivo");}
   }else if(request==2)game.queueEvent(()->{
    byte[] buf=getSave();
@@ -117,3 +120,4 @@ public class Main extends Activity implements GLSurfaceView.Renderer {
   });
  }
 }
+

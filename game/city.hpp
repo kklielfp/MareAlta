@@ -21,19 +21,29 @@ void palm(float x,float z){
  }
  mat(0);}
 void shadePalm(float x,float z){
- mat(11);col(0x101729,.29);
+ mat(18);col(0x101729,.29);
  v(x-.2,.046,z);v(x+.2,.046,z);v(x-9,.046,z+6.7);v(x-9.45,.046,z+6.7);
  for(int i=0;i<12;i++){
  float a=i*2.4,l=3+sin(i*1.2);
  auto q=[&](float t,float b){v(x-9+t*l*cos(a)+b*sin(a),.046,z+6.7+t*l*sin(a)-b*cos(a));};
  q(0,0);q(.53,-.41);q(1,0);q(.54,.4);}
  mat(0);}
+#include "sabiaguaba.hpp"
 bool loaded[blocks+1][5]={};
 void block(int i,int j){
  if(loaded[i][j])return;
  loaded[i][j]=true;
  srand(81+i*71+j*443);
  glNewList(1+i*5+j,4864);place(i*180,0,j*120);glBegin(7);
+ if(i==2&&!j){
+  box(90,0,-31,32,1.14,12,ink);
+  for(int s:{-1,1}){
+   box(90+s*14,0,-27,.72,10,.72,ink);
+   box(90+s*11,1,-27,3,6,2,0x222631);}
+  box(90,10,-31,31,.48,11,ink);
+  mat(7);for(int k=-9;k<=9;k++)box(90+k,1.16,-34,.74,3.4+2.1*cos(k*1.4),.16,k<0?mint:pink);
+  box(90,9.91,-25.44,30,.19,.3,white);mat(0);
+ }
  if(i==0||i==blocks){
  int x=i==0?-11:11;
  box(x,.57,0,.21,.4,22,0x8f999e);
@@ -43,8 +53,25 @@ void block(int i,int j){
  if(j==4){
  box(0,.56,11,22,.34,.24,0x929ba3);
  for(int x=-10;x<=10;x+=2)box(x,.05,11,.18,.84,.18,0x585961);}
- special(i,j);boulevard(i,j);
- if(i>=12&&i<22&&(j==1||j==2)){
+ if(i<34){special(i,j);boulevard(i,j);}else if(i<blocks&&j<4)shore(i,j);
+ if(i==10&&j==1){
+  // Cargo yard along the avenue.
+  mat(8);box(90,0,60,158,.19,98,0x80878a);mat(0);
+  for(int x=20;x<=155;x+=14)for(int l=0;l<2+(x/14)%3;l++){
+   int colors[]={0xc85539,0x326a83,0x168986,0xe5b254};
+   box(x,.2+2.62*l,29,13,2.6,3,colors[(x/14+l)%4]);
+   for(int n=-6;n<=6;n++)box(x+n,.24+2.62*l,27.46,.085,2.53,.1,0x405467);
+  }
+  for(int x:{41,117}){
+   for(int s:{-1,1}){
+    box(x+s*15,0,22,1.6,26,1.6,0xf08432);
+    box(x+s*15,0,48,1.6,26,1.6,0xf08432);
+    box(x+s*15,25,34,2,2,37,0xe36624);}
+   box(x,26,21,46,1.7,2,0xff9437);box(x,24,21,4,2,4,0x345673);
+   for(int k:{-1,1})box(x+k,14,20,.08,10,.08,ink);
+   box(x,11,20,11,3,3,0x2c798f);
+   mat(7);box(x,28,21,.44,.5,.44,0xff3322);mat(0);}
+ }else if(i>=12&&i<22&&(j==1||j==2)){
  for(int x=12;x<168;x+=4){
  float a=240-j*120+bend(i*180+x),b=240-j*120+bend(i*180+x+4);
  mat(10);col((x/4)%2?0x598f49:0x548848);
@@ -55,7 +82,7 @@ void block(int i,int j){
  if(i==17&&j==1){box(22,.46,96,9,1.2,.42,0x556032);box(22,0,96,.25,1,.25,0x54402e);}
  }else if(i==31&&j==1){
  for(int x=12;x<172;x+=16)for(int z:{14,106})slab(x,z,1.1,1.1,.022,white);
- }else if(i<blocks&&j<4){
+ }else if(i<38&&j<4){
  mat(8);box(90,0,60,158,.19,98,0xdbc8b0);mat(0);
  for(int x=32;x<180;x+=39)for(int z:{36,84}){
  if(i==2&&j==1&&z==36)continue;
@@ -66,6 +93,12 @@ void block(int i,int j){
  if(i==5&&!j&&x<80)h=8;
  if(i>=12)h=4+rand()%(i>=22?10:24);
  if(i>21&&x%3==0){grove(x,z,x);continue;}
+ // Project the west and south faces onto the street, fading at dusk.
+ mat(18);col(0x101b35,.41);
+ auto cast=[&](float u,float v1,float u2,float v2){
+  float dx=-1.32f*h,dz=.61f*h;
+  v(u,.018,v1);v(u2,.018,v2);v(u2+dx,.018,v2+dz);v(u+dx,.018,v1+dz);};
+ cast(x-w*.5,z-16,x-w*.5,z+16);cast(x-w*.5,z+16,x+w*.5,z+16);
  mat(3,style%2);box(x,3.7,z,w,h,32,c);mat(0);
  box(x,h+3.65,z,w+1,.57,33,c);
  box(x,h+4,z,14,3,16,0x959fa9);
@@ -83,7 +116,7 @@ void block(int i,int j){
  for(int x=20;x<168;x+=8){
  mat(10);box(x,.24,13.5,6,.58,1.34,0x45723e);mat(0);}
  }
- if(!j&&i<blocks){
+ if(!j&&i<blocks&&i!=39){
  mat(9);slab(90,-29,180,28,-.018,0xffd491);
  mat(8);box(90,0,-17,180,.146,12,0xe9deca);
  slab(90,-13.1,180,2.65,.16,0xb95345);
@@ -130,7 +163,6 @@ void city(){
  glNewList(300,4864);glBegin(7);
  for(int x=0;x<180;x+=18)shadePalm(x,-16);
  glEnd();glEndList();}
-
 void streamCity(float x,float range){
  for(int i=0;i<=blocks;i++){
  float gap=abs(x-i*180-90);

@@ -6,7 +6,10 @@ const Button driveKeys[]={
  {6,361,23,110,67,"CÂM",white},{21,482,23,99,67,"FM",white},
  {27,713,23,107,67,"RESET",white},{41,831,23,118,67,"PAUSA",gold},
  {20,811,402,113,90,"M -",white},{8,940,402,122,90,"M +",white}};
+const Button rigKeys[]={{19,361,325,115,58,"SOM",mint},{15,489,325,115,58,"RGB",pink}};
+const Button torcidaKey={23,25,328,167,56,"TORCIDA",gold};
 const Button photoKeys[]={
+ {17,26,22,165,64,"HORÁRIO",gold},{25,208,22,144,64,"CLIMA",mint},
  {4,26,548,107,116,"<",white},{7,145,548,107,116,">",white},
  {26,1000,548,107,116,"+",mint},{22,1122,548,107,116,"-",mint},
  {20,26,424,107,106,"BAIXAR",white},{8,145,424,107,106,"SUBIR",white},
@@ -33,14 +36,15 @@ void overlay(){
  if(screen==1){
  if(photo){if(photoUI){for(auto b:photoKeys)button(b);txt(358,655,"TOQUE NO CENTRO PARA OCULTAR",18,white);}return;}
  for(auto b:driveKeys)if(data1.manual||(b.code!=20&&b.code!=8))button(b);
- if(mode==2)button({43,26,328,166,56,"MAPA",mint});
+ if(C==7&&cfgNow.wing)for(auto b:rigKeys)button(b);
+ if(stadium)button(torcidaKey);else if(mode==2)button({43,26,328,166,56,"MAPA",mint});
  else if(mode<2&&!data1.manual)button({9,26,328,210,56,portalBrake?"ASSIST. SIM":"ASSIST. NÃO",white});
  if(full){button({44,1088,396,167,112,"DRIFT",gold});txt(1117,612,"AUTO",19,buttons[26]?ink:mint);}
  return;}
- if(screen!=0)button(backBtn);
+ if(screen!=0&&screen!=7)button(backBtn);
  if(screen==3){button(importBtn);button(exportBtn);}
  if(screen==4)button({59,33,432,334,57,"MODO FOTO",mint});
- if(screen==0)button({0,986,24,243,53,"ANDROID   /   0.3.2",mint});
+ if(screen==0)button({0,986,24,243,53,"ANDROID   /   0.4.0",mint});
  if(screen==2||screen==3){
  button({4,526,589,90,102,"<",white});button({7,1160,589,90,102,">",white});}}
 void tap(int id,int action,int x,int y){
@@ -53,22 +57,25 @@ void tap(int id,int action,int x,int y){
  if(!down&&!finger.movable)return;
  if(atlas){
  if(x>1065&&y>612)key(41);
- else if(y>=330&&y<605){selectedSite=(x>=631?6:0)+clamp((y-330)/43,0,5);key(40);}
+ else if(down&&y>=311&&y<608){selectedSite=(x>=631?9:0)+clamp((y-311)/33,0,8);key(40);}
  return;}
  if(screen==1){
  if(photo){
  if(!photoUI){photoUI=true;return;}
- for(auto b:photoKeys)if(inside(b,x,y)){if(b.code==41){if(down)key(41);}else finger={b.code,true};return;}
+ for(auto b:photoKeys)if(inside(b,x,y)){if(b.code==41||b.code==17||b.code==25){if(down)key(b.code);}else finger={b.code,true};return;}
  if(down)photoUI=false;
  finger.key=0;return;}
  if(full&&x>=1083&&x<=1260&&y>=391&&y<511){finger={44,true};return;}
- if(down&&x<344&&y>=180&&y<388){key(mode==2?43:9);return;}
+ if(down&&C==7&&cfgNow.wing)for(auto b:rigKeys)if(inside(b,x,y)){key(b.code);return;}
+ if(down&&stadium&&inside(torcidaKey,x,y)){key(23);return;}
+ if(down&&!stadium&&x<344&&y>=180&&y<388){key(mode==2?43:9);return;}
  for(auto b:driveKeys)if(inside(b,x,y)&&(data1.manual||(b.code!=8&&b.code!=20))){
  if(b.code==4||b.code==7||b.code==26||b.code==22||b.code==44||b.code==225)finger={b.code,true};
  else if(down){if(b.code==41||b.code==27)clearTouch();key(b.code);}
  return;}
  finger.key=0;return;}
  if(!down)return;
+ if(screen==7){if(y>=530&&y<=610&&x>=67&&x<982){sel=(x-67)/305;key(40);}return;}
  if(screen!=0&&inside(backBtn,x,y)){key(41);return;}
  if(screen==6){
  if(x>=45&&x<429&&y>=135&&y<519){cell=(y-135)/48*8+(x-45)/48;key(cfgNow.art[cell]==pen+1?27:44);}
@@ -81,26 +88,44 @@ void tap(int id,int action,int x,int y){
  if((screen==2||screen==3)&&y>=573&&x>=490){
  if(x<641||x>1110)key(x<641?4:7);return;}
  if(x>425)return;
- int top=screen==0?260:screen==2?194:screen==3?198:277;
- int step=screen==0?42:screen==2?44:50;
- int n=screen==0?9:screen==2?10:screen==3?9:screen==4?3:2;
+ int top=screen==0?248:screen==2?194:screen==3?198:277;
+ int step=screen==0?39:screen==2?44:50;
+ int n=screen==0?10:screen==2?10:screen==3?9:screen==4?3:2;
  if(y>=top-11&&y<top-11+step*n){sel=(y-top+11)/step;key(40);}}
-static_assert(sizeof(Save)==584);
-bool loadSave(const void* ptr,int size){
- if(size!=584)return false;
- Save s;memcpy(&s,ptr,584);
- if(unsigned(s.car)>=6||unsigned(s.stage)>100000||unsigned(s.cash)>1000000000||unsigned(s.manual)>1||s.visits>=4096||unsigned(s.qualified)>1||!isfinite(s.royal)||s.royal<0||s.royal>86400)return false;
- for(auto&t:s.cfg){
+static_assert(sizeof(Save)==772);
+bool loadSave(const void *ptr,int size){
+ if(size!=584&&size!=676&&size!=772)return false;
+ Save s;memcpy(&s,ptr,size);
+ if(unsigned(s.car)>=(size==584?6u:size==676?7u:8u)||unsigned(s.stage)>100000||unsigned(s.cash)>1000000000||unsigned(s.manual)>1||s.visits>allSites||unsigned(s.qualified)>1||!isfinite(s.royal)||s.royal<0||s.royal>86400||unsigned(s.unlocked)>1)return false;
+ auto valid=[](const Custom&t){
  if(unsigned(t.pattern)>3||unsigned(t.paint)>7||unsigned(t.accent)>7||unsigned(t.motor)>3||unsigned(t.tires)>3||unsigned(t.rims)>1||unsigned(t.wing)>1)return false;
- for(B i:t.art)if(i>8)return false;}
- data1=s;bestTimes[3]=data1.royal;return true;}
+ for(B i:t.art)if(i>8)return false;
+ return true;};
+ for(auto&t:s.cfg)if(!valid(t))return false;
+ if(!valid(s.brasilia)||!valid(s.hilux))return false;
+ s.unlocked=s.visits==allSites;if(s.car==7&&!s.unlocked)return false;
+ data1=s;bestTimes[3]=s.royal;return true;
+}
 void restore(string root){
- path=root+"/mare-v3";settingsFile=path+".ajustes";
- FILE*f=fopen(path.c_str(),"rb");
- if(f){Save s;if(fread(&s,sizeof s,1,f)==1)loadSave(&s,sizeof s);fclose(f);}
- settings(false);station=radio;}
+ path=root+"/mare-v5";settingsFile=path+".ajustes";
+ for(auto name:{path,root+"/mare-v3"}){
+  FILE*f=fopen(name.c_str(),"rb");if(!f)continue;
+  B raw[773];int n=fread(raw,1,sizeof raw,f);fclose(f);
+  if(loadSave(raw,n)){
+   settingsFile=name+".ajustes";settings(false);settingsFile=path+".ajustes";
+   if(name!=path){save();settings(true);}
+  }break;
+ }
+ station=radio;
+ static bool initialized=false;
+ if(!initialized){
+  grave::init();stands::baseDir=root+"/";stands::load();
+  localSky.init(U(chrono::steady_clock::now().time_since_epoch().count()));
+  arena::matchSeed=localSky.seed^0xf0cace01u;rng06.seed(localSky.seed);
+  initialized=true;}
+}
 void setupGame(){
- oldW=oldH=0;memset(loaded,0,sizeof loaded);
+ arena::ready=false;memset(arena::built,0,sizeof arena::built);oldW=oldH=0;memset(loaded,0,sizeof loaded);
  mobileGL::setup();glEnable(3042);glBlendFunc(770,771);font();initRender();city();clearTouch();}
 void frame(int w,int h,float dt){
  memset(buttons,0,sizeof buttons);
@@ -110,3 +135,4 @@ void frame(int w,int h,float dt){
  while(dt>0){float step=min(.01f,dt);update(step,buttons);dt-=step;}
  if(screen!=1||atlas)clearTouch();
  mixState();draw(w,h);overlay();mobileGL::flush();}
+

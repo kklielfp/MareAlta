@@ -8,7 +8,7 @@ void band(float x,float y,float r,float thickness,float from,float to,int c,floa
 void interior(){
  float sh=.6+.4*light;
  glBegin(7);for(int s:{-1,1}){
- col(rgb(cfgNow.paint),1,sh*.86);v(640,568);v(640+s*449,574);col(rgb(cfgNow.paint),1,sh*.49);v(640+s*695,720);v(640,720);
+ col((C==6&&cfgNow.paint==2?0xffd505:rgb(cfgNow.paint)),1,sh*.86);v(640,568);v(640+s*449,574);col((C==6&&cfgNow.paint==2?0xffd505:rgb(cfgNow.paint)),1,sh*.49);v(640+s*695,720);v(640,720);
  col(white,.24);v(640+s*390,575);v(640+s*411,575);v(640+s*573,720);v(640+s*525,720);}
  glEnd();
  if(cam!=1)return;

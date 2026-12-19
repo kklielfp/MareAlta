@@ -1,0 +1,41 @@
+name: Android 0.4.0
+on:
+  push:
+    branches: [Android]
+    paths: ['.github/workflows/android-040.yml', 'AndroidManifest.xml', 'Main.java', 'game/**', 'assets/**', 'res/**', '*.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/Android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compilar e verificar APK de teste
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          export BT="$ANDROID_HOME/build-tools/35.0.0"
+          export AJ="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [[ ! -d "$NDK" || ! -f "$AJ" || ! -x "$BT/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          export KS="$RUNNER_TEMP/mare.p12"
+          KSPASS=$(openssl rand -hex 24)
+          export KSPASS
+          echo "::add-mask::$KSPASS"
+          keytool -genkeypair -keystore "$KS" -alias mare -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Mare Alta Android" -storepass:env KSPASS
+          bash build.sh
+          sha256sum MareAlta-Android.apk > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MareAlta-Android-0.4.0
+          if-no-files-found: error
+          path: |
+            MareAlta-Android.apk
+            SHA256SUMS

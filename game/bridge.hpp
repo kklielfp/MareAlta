@@ -1,12 +1,12 @@
 #include <jni.h>
 using Clock=chrono::steady_clock;
 Clock::time_point last;
-bool ready=false;
+bool ready=false;atomic<bool> soundReady{false};
 #define ENTRY(type,name) extern "C" JNIEXPORT type JNICALL Java_br_marealta_game_Main_##name
 ENTRY(jstring,init)(JNIEnv* e,jclass,jstring dir){
  try{
  const char* p=e->GetStringUTFChars(dir,nullptr);string root(p);e->ReleaseStringUTFChars(dir,p);
- if(!ready){restore(root);ready=true;}running=true;
+ if(!ready){restore(root);ready=true;soundReady=true;}running=true;
  fontPath=root+"/fonte.bin";setupGame();last=Clock::now();return nullptr;
  }catch(const exception& t){return e->NewStringUTF(t.what());}}
 ENTRY(jint,render)(JNIEnv*,jclass,jint w,jint h){
@@ -18,11 +18,12 @@ ENTRY(void,back)(JNIEnv*,jclass){clearTouch();key(41);}
 ENTRY(void,suspend)(JNIEnv*,jclass){
  if(!ready)return;
  clearTouch();if(screen==1&&!photo&&!atlas)menu(4);save();settings(true);}
-ENTRY(void,sound)(JNIEnv*e,jclass,jshortArray out){jshort buf[1024];audio(nullptr,(B*)buf,sizeof buf);e->SetShortArrayRegion(out,0,1024,buf);}
+ENTRY(void,sound)(JNIEnv*e,jclass,jshortArray out){jshort buf[1024];if(soundReady)audio(nullptr,(B*)buf,sizeof buf);else memset(buf,0,sizeof buf);e->SetShortArrayRegion(out,0,1024,buf);}
 ENTRY(jbyteArray,getSave)(JNIEnv*e,jclass){
  auto a=e->NewByteArray(sizeof data1);e->SetByteArrayRegion(a,0,sizeof data1,(jbyte*)&data1);return a;}
 ENTRY(jboolean,putSave)(JNIEnv*e,jclass,jbyteArray a){
- if(e->GetArrayLength(a)!=sizeof data1)return false;
- Save tmp;e->GetByteArrayRegion(a,0,sizeof tmp,(jbyte*)&tmp);
- if(!loadSave(&tmp,sizeof tmp))return false;
+ int n=e->GetArrayLength(a);if(n>sizeof data1)return false;
+ Save tmp;e->GetByteArrayRegion(a,0,n,(jbyte*)&tmp);
+ if(!loadSave(&tmp,n))return false;
  save();return true;}
+

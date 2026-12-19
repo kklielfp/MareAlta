@@ -1,6 +1,5 @@
 // Silhueta em coordenadas locais. Z separa os membros próximos e distantes.
 // A curva cúbica interpola posição e raio. Os anéis formam a malha fechada.
-
 namespace escultura {
 struct No{float x,y,z,r;
  No operator+(No b)const{return {x+b.x,y+b.y,z+b.z,r+b.r};}

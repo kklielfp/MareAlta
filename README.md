@@ -1,9 +1,18 @@
-# Maré Alta · Android 0.3.2-mobile.2
+# Maré Alta · Android 0.4.0
 
 Versão de teste para Android 8.0 ou posterior com OpenGL ES 3.0.
 O APK universal inclui ARM de 32 e 64 bits e x86_64. Funciona offline. A imagem mantém a proporção 16:9 e pode deixar margens em telas mais largas.
 
+## Novidades da edição de PC 0.6.1
+
+- Visite os 18 pontos no Rolê Livre para liberar a Hilux 4x4. Na garagem, escolha a caçamba livre ou o paredão. Use SOM e RGB durante a partida com o paredão instalado.
+- Brasília 1600, modelos revisados e Hilux rara no trânsito com áudio estéreo e efeito Doppler.
+- Castelão como mapa secundário, com placar, torcidas e controle de som.
+
 ## Instalar e jogar
+
+**Antes de atualizar**, use Ajustes → Exportar e guarde o arquivo fora da pasta do jogo. O APK de teste usa uma chave temporária por compilação. Se o Android recusar a atualização por assinatura diferente, confira o backup antes de desinstalar a versão antiga. Depois use Ajustes → Importar.
+
 
 Abra MareAlta-Android.apk no celular. Se solicitado, permita a instalação apenas pelo aplicativo usado para abrir o arquivo. Depois, desative essa autorização. Também é possível instalar pelo computador com adb install -r MareAlta-Android.apk em um aparelho que já esteja conectado e autorizado.
 
@@ -14,13 +23,13 @@ Abra MareAlta-Android.apk no celular. Se solicitado, permita a instalação apen
 - Na garagem, toque no carro para trocar de modelo. No Uno, ligue a escada. Para competir no Rei da Orla, retire a escada.
 - Se houver lentidão, toque na resolução em Ajustes até aparecer 800 × 450. Essa opção reduz a distância de desenho e desativa os reflexos da pista molhada.
 
-## Levar o progresso do Gentoo para Android
+## Levar o progresso do Linux para Android
 
-Feche a edição Linux 0.3.2. No terminal, execute:
+Feche a edição Linux 0.6.1. No terminal, execute:
 
-    cp "$HOME/.mare-alta-v3" "$HOME/MareAlta.sav"
+    cp "$HOME/.mare-alta-v5" "$HOME/MareAlta.sav"
 
-Copie MareAlta.sav para o celular via USB. Abra Ajustes → Importar e escolha o arquivo. O arquivo principal tem 584 bytes. Ele contém dinheiro, garagem, carreira, visitas, recorde do Rei da Orla e classificação para o Castelão. Os outros tempos e as preferências gráficas ficam separados. O mapa do Castelão ainda não está incluído.
+Copie MareAlta.sav para o celular via USB. Abra Ajustes → Importar e escolha o arquivo. O arquivo principal tem 772 bytes. Ele contém dinheiro, garagem, carreira, visitas, recorde do Rei da Orla e classificação para o Castelão. Os outros tempos e as preferências gráficas ficam separados. Também aceita saves anteriores de 584 ou 676 bytes.
 
 A importação válida substitui o progresso local. Faça uma cópia em Ajustes → Exportar antes de importar ou desinstalar. Uma nova compilação com outra chave de assinatura pode exigir desinstalação.
 
@@ -48,3 +57,4 @@ Em Linux com Mesa, headers de EGL e GLES3 e g++, a partir da pasta do README:
     (cd assets && ../teste)
 
 O teste usa EGL sem janela, um save temporário e capturas RGBA de 960 × 540 em /tmp. Verifica toque simultâneo, menus, pintura, mapa, chuva, freio, classificação e recusa de saves inválidos. A camada Java e os drivers de cada aparelho precisam de teste no Android.
+

@@ -1,4 +1,9 @@
+#ifdef __ANDROID__
+#include <jni.h>
+#endif
 #include "api.h"
+#include <chrono>
+#include <random>
 constexpr float pi=3.14159265f;
 constexpr int ink=0x091221,white=0xf2f7ff,mint=0x39ffda,pink=0xff4166,gold=0xffcc42;
 float light=1;
@@ -31,32 +36,39 @@ void box(float x,float y,float z,float w,float h,float d,int c,float k=1){
  for(float q:{a,b}){col(c,1,k*.69);v(q,y,l);v(q,y,r);v(q,t,r);v(q,t,l);}}
 struct Pt{float x,z;};
 float dist(Pt a,Pt b){return hypot(a.x-b.x,a.z-b.z);}
-struct Driver {Pt p;float a=0,s=0;int goal=0;bool large=false;};
+struct Driver {Pt p;float a=0,s=0;int goal=0;bool large=false,pickup=false;};
 Driver me;vector<Driver> bots(3),traffic(20);
 vector<Pt> route;
 int palette[]={0xf63639,0x129cff,0xffac13,0x28ddb0,0xeaeefa,0x333947,0xb363fa,0xff478c};
-const char* names[]={"CAJU 1.0","BRISA GT","SERTÃO RS","ATLÂNTICO 6","FÊNIX V10","UNO 1.0"};
+const char* names[]={"CAJU 1.0","BRISA GT","SERTÃO RS","ATLÂNTICO 6","FÊNIX V10","UNO 1.0","BRASÍLIA 1600","HILUX 4X4"};
 struct Custom {int paint,accent,pattern,wing,motor,tires,rims;B art[64]={};};
-struct Save{int cash=1800,stage=0,car=0,manual=0,best=0;Custom cfg[6]={{2,5},{1,4},{0,5},{4,0},{6,3},{4,5,0,1}};unsigned visits=0;int qualified=0;float royal=0;} data1;
+struct Save{int cash=1800,stage=0,car=0,manual=0,best=0;Custom cfg[6]={{2,5},{1,4},{0,5},{4,0},{6,3},{4,5,0,1}};unsigned visits=0;int qualified=0;float royal=0;Custom brasilia{2,5},hilux{4,0,0,1};int unlocked=0;} data1;
 #define C data1.car
-#define cfgNow data1.cfg[C]
+#define cfgNow (C==7?data1.hilux:C==6 ? data1.brasilia : data1.cfg[C])
 int rgb(int p){return palette[p%8];}
 #include "render.hpp"
+extern float clock1;
 #include "carros.hpp"
 extern int quality;extern float clock1;
 #include "city.hpp"
 int pen=0,cell=0;
 int screen=0,sel=0,mode=0,cam=0,quality=1,weather=0,radio=1,gear=1,score=0;
-bool running=true,wet=false,boost=false,drift=false,won=false,full=false;
-float clock1=0,elapsed=0,nitro=1,steer=0,slide=0,spin=0,wait1=0,msgtime=0,fps=0,cycle=0;
+bool stadium=false,running=true,boost=false,drift=false,won=false,full=false;
+float clock1=0,elapsed=0,nitro=1,steer=0,slide=0,spin=0,wait1=0,msgtime=0,fps=0;
+double cycle=0;
 string message,path;
 int oldW=0,oldH=0;
 #include "state.hpp"
+#include "clima.hpp"
+constexpr U allSites=(1u<<totalSites)-1;
+bool discovered(){return (data1.visits&allSites)==allSites;}
 void save(){
  string tmp=path+".novo";FILE*f=fopen(tmp.c_str(),"wb");
  if(!f)return;
  bool ok=fwrite(&data1,sizeof data1,1,f)==1;
  if(fclose(f)==0&&ok)rename(tmp.c_str(),path.c_str());}
+// Keep the v3 prefix byte-for-byte. Never overwrite an older save on import.
+static_assert(__builtin_offsetof(Save,brasilia)==584);
 void note(string s){message=s;msgtime=2;}
 void menu(int n){screen=n;sel=0;}
 bool royal=false,atlas=false,telemetry=false;
@@ -64,12 +76,28 @@ int rssMB=0;
 int destination=0,selectedSite=0;
 Pt grid;
 void reset(){clearDynamics();me={{23,3}};gear=1;steer=slide=0;}
+void finish(bool);
+void contact(Driver&);
+float angle(float);
+#include "circuito.hpp"
+static mt19937 rng06;
+void rollCar(Driver &t){
+ t.pickup=false;
+ if(t.large||uniform_int_distribution<int>(1,100)(rng06)!=1)return;
+ for(const auto &other:traffic)if(other.pickup)return;
+ t.pickup=true;t.s=42;
+}
 void start(int m){
+ if(m>=5&&!data1.qualified){note("VENÇA O REI DA ORLA");return;}
+ stadium=m>=5;
+ bool arenaRace=m==5;
+ if(stadium)m=arenaRace?0:2;
  atlas=false;
  royal=m==4;
  if(royal&&legendary()){royal=false;note("RETIRE A ESCADA NA GARAGEM");return;}
  if(royal)m=0;
  tracks.clear();combo=1;chain=0;driftPoints=0;photo=false;hud=true;mode=m;screen=1;reset();score=0;msgtime=elapsed=spin=0;nitro=1;won=false;
+ if(stadium){raceID=4;arena::spawn();wait1=arenaRace?3:0;return;}
  int stage=m==1?data1.stage%3:0;
  raceID=stage;float x=stage==0?900:stage==1?1440:1800,z=stage==0?240:480;
  route={{x,3},{x-3,z-3},{3,z-3},{3,3}};
@@ -82,22 +110,24 @@ void start(int m){
  bots.resize(royal?5:3);
  for(int i=0;i<(int)bots.size();i++)bots[i]={{float(17-i*6),float(i%2?-4:6)}};
  if(royal)for(int i=0;i<5;i++)bots[i]={{float(6086+5*i),float(i%2?4:-5)},pi};
- traffic.resize(68);
+ traffic.resize(98);
  for(int i=0;i<20;i++)traffic[i]={{float(115+i%4*430+(i/4)*21),float(i/4*120+(i%2?7:-7))},i%2?0.f:pi,10.f+i%6};
- for(int i=20;i<68;i++){
+ for(int i=20;i<98;i++){
  int row=(i-20)%5;
  float x=1940+float(((i-20)/5)*411+row*37);
  traffic[i]={{x,float(row*120+(i%2?7:-7))},i%2?0.f:pi,10.f+i%6};}
  for(int k:{21,37,53,64})traffic[k].large=true;
+ for(auto&t:traffic)rollCar(t);
  wait1=m<2?3:0;}
 void finish(bool ok){
  if(ok&&mode<2&&(bestTimes[raceID]==0||bestTimes[raceID]>elapsed)){bestTimes[raceID]=elapsed;settings(true);}
- won=ok;int prize=mode==3?score/20:ok?(mode==1?1800:800):200;
+ won=ok;int prize=stadium&&ok?3200:mode==3?score/20:ok?(mode==1?1800:800):200;
  if(royal){data1.royal=bestTimes[3];if(ok&&elapsed<210){if(!data1.qualified)prize+=4000;data1.qualified=1;}}
  data1.cash+=prize;if(ok&&mode==1)data1.stage++;
  data1.best=max(score,data1.best);save();message="+ R$ "+to_string(prize);menu(5);}
 float angle(float a){return remainder(a,2*pi);}
 #include "dynamics.hpp"
+#include "transito.hpp"
 void update(float dt,const B*k){
  clock1+=dt;msgtime-=dt;
  if(screen!=1||atlas)return;
@@ -106,21 +136,28 @@ void update(float dt,const B*k){
  orbit+=dt*(k[7]-k[4])*1.3;
  rangePhoto=clamp(rangePhoto+dt*(k[22]-k[26])*3.f,3.6f,14.f);
  altitude=clamp(altitude+dt*(k[8]-k[20])*2.f,.43f,5.f);return;}
- if(wait1>0){wet=weather==2||(!weather&&fmod(cycle,145)>99);wait1-=dt;return;}
- elapsed+=dt;cycle+=dt;
- wet=weather==2||(!weather&&fmod(cycle,145)>99);
- drive(dt,k);Pt p=me.p;
+ if(wait1>0){wait1-=dt;return;}
+ elapsed+=dt;cycle=fmod(cycle+dt,600.f);
+ if(weather==0)localSky.step(dt,sunLevel(cycle,sunMode));
+ if(stadium)arena::tick(dt);
+ drive(dt,k);
+ if(stadium){arena::race(dt);return;}
+ Pt p=me.p;
  if(mode==2)for(int k=0;k<totalSites;k++){
  auto loc=sights[k];
  if(!(data1.visits&(1u<<k))&&dist(p,{loc.x,loc.z})<32){
- data1.visits|=1u<<k;data1.cash+=250;save();note(string(loc.name)+"  + R$ 250");}}
+ data1.visits|=1u<<k;data1.cash+=250;
+ if(discovered()&&!data1.unlocked){data1.unlocked=1;note("HILUX 4X4 DESBLOQUEADA!");msgtime=5;}
+ else note(string(loc.name)+"  + R$ 250");
+ save();}}
  
  int ti=0;
  for(auto&t:traffic){
- t.s+=(11+ti%6-t.s)*dt*.67;ti++;
+ float target=flowSpeed(t,t.pickup?42:11+ti%6);ti++;
+ t.s+=target<t.s?max(-9.f*dt,target-t.s):(target-t.s)*dt*.67;
  t.p.x+=cos(t.a)*t.s*dt;
- if(t.p.x>X+5)t.p.x=-5;
- if(t.p.x<-5)t.p.x=X+5;
+ if(t.p.x>X+5){t.p.x=-5;rollCar(t);t.s=t.pickup?42:12;}
+ if(t.p.x<-5){t.p.x=X+5;rollCar(t);t.s=t.pickup?42:12;}
  if((ti>8&&ti<=12)||(ti>20&&(ti-21)%5==2)){
  t.p.z=240+(cos(t.a)>0?7:-7)+bend(t.p.x);}
  contact(t);}
@@ -151,11 +188,18 @@ void key(int b){
  destination=selectedSite;reset();me.p={dest.x-42,dest.z+3+bend(dest.x-42)*(dest.z==240)};tracks.clear();
  atlas=false;note(dest.name);}
  return;}
- if(screen==1&&mode==2&&!photo&&b==43){selectedSite=destination;atlas=true;return;}
+ if(!stadium&&screen==1&&mode==2&&!photo&&b==43){selectedSite=destination;atlas=true;return;}
  if(screen==1&&b==59){photo=!photo;orbit=me.a-.83;aim=.73;return;}
- if(photo){if(esc)photo=false;return;}
+ if(photo){if(esc)photo=false;else if(b==17)sunMode=(sunMode+1)%4;else if(b==25)weather=(weather+1)%3;return;}
  if(screen==1&&b==60){telemetry=!telemetry;return;}
  if(screen==1&&b==11){hud=!hud;return;}
+ if(b==23&&stadium&&screen==1){
+  if(!stands::available){note("BATUCADA SINTÉTICA");return;}
+  stands::enabled=!stands::enabled;
+  note(stands::enabled?"TORCIDAS  /  8 BITS":"TORCIDAS  /  SINTÉTICO");return;}
+ if(screen==1&&C==7&&cfgNow.wing){
+ if(b==19){soundWall=!soundWall;note(soundWall?"PAREDÃO LIGADO":"PAREDÃO DESLIGADO");return;}
+ if(b==15){rgbMode=(rgbMode+1)%4;note(rgbMode?"RGB  /  COR "+to_string(rgbMode):"RGB  /  CICLO");return;}}
  if(b==21){station=radio=(radio+1)%4;note(radios[radio]);return;}
  if(b==68){full=!full;resize();return;}
  if(screen==6){
@@ -174,31 +218,39 @@ void key(int b){
  if(b==16){data1.manual^=1;save();note(data1.manual?"MANUAL":"AUTOMÁTICO");}
  if(data1.manual&&(b==8||b==20)){gear=clamp(gear+(b==8)-(b==20),1,6);shiftTime=.125;}
  if(b==27){
+ if(stadium){arena::recover();return;}
  Pt p=me.p;int g=me.goal;
  reset();me.goal=g;
- if(park(p.x)&&abs(p.z-240)<45){me.p={p.x,240+bend(p.x)};}else if(abs(remainder(p.z,120.f))<10){me.p={clamp(p.x,4.f,float(X-4)),round(p.z/120)*120+3};me.a=mode<2&&route[g].x<p.x?pi:0;}
+ if((park(p.x)||duneRoad(p.x))&&abs(p.z-240)<45){me.p={p.x,240+bend(p.x)};}else if(abs(remainder(p.z,120.f))<10){me.p={clamp(p.x,4.f,float(X-4)),round(p.z/120)*120+3};me.a=mode<2&&route[g].x<p.x?pi:0;}
  else{me.p={round(p.x/180)*180+3,clamp(p.z,4.f,476.f)};me.a=mode<2&&route[g].z<p.z?-pi/2:pi/2;}}
  return;}
  if(esc){if(screen==0){running=false;return;}menu(screen==4?1:0);return;}
- int count=screen==0?9:screen==2?10:screen==3?9:screen==4?3:2;
+ int count=screen==7?3:screen==0?10:screen==2?10:screen==3?9:screen==4?3:2;
  sel=(sel+count+(b==22||b==81)-(b==26||b==82))%count;
  int d=(b==7||b==79)-(b==4||b==80);
+ if(screen==7&&d){sel=(sel+3+d)%3;return;}
  if(!enter&&!d)return;
  if(!d)d=1;
  auto change=[&](int&n,int m){n=(n+d+m)%m;};
  if(!screen&&enter){
- if(sel<5)start(sel);else if(sel==5){atlas=true;selectedSite=0;}else if(sel==8)running=false;else menu(sel-4);return;}
+ if(sel<5)start(sel);
+ else if(sel==5){if(data1.qualified)menu(7);else note("VENÇA O REI DA ORLA");}
+ else if(sel==6){atlas=true;selectedSite=0;}
+ else if(sel==9)running=false;
+ else menu(sel-5);
+ return;}
+ if(screen==7&&enter){if(sel<2)start(5+sel);else menu(0);return;}
  if(screen==2){
  Custom&t=cfgNow;
  switch(sel){
- case 0:change(C,6);break;case 1:change(t.paint,8);break;case 2:change(t.pattern,4);break;
+ case 0:if(!data1.unlocked&&((C==6&&d>0)||(C==0&&d<0)))note("HILUX  /  VISITE OS 18 PONTOS");change(C,data1.unlocked?8:7);break;case 1:change(t.paint,8);break;case 2:change(t.pattern,4);break;
  case 3:change(t.accent,8);break;case 4:t.rims^=1;break;case 5:t.wing^=1;break;
  case 6:case 7:if(enter){int&n=sel==6?t.motor:t.tires;if(n<3&&data1.cash>=600){data1.cash-=600;n++;note("INSTALADO");}else note(n==3?"NÍVEL MÁXIMO":"SALDO INSUFICIENTE");}break;
  case 8:menu(6);break;case 9:menu(0);break;}save();return;}
  if(screen==3){
  switch(sel){case 0:change(quality,3);resize();break;case 1:full=!full;resize();break;
  case 2:data1.manual^=1;save();break;case 3:change(weather,3);break;case 4:change(radio,4);station=radio;break;case 5:change(sunMode,4);break;case 6:change(difficulty,3);break;case 7:portalBrake=!portalBrake;break;case 8:menu(0);}settings(true);return;}
- if(screen>=4&&enter){if(screen==4&&!sel)menu(1);else if(sel==(screen==4?1:0))start(royal?4:mode);else menu(0);}}
+ if(screen>=4&&enter){if(screen==4&&!sel)menu(1);else if(sel==(screen==4?1:0))start(stadium?(mode==2?6:5):royal?4:mode);else menu(0);}}
 void ortho(){glDisable(2929);glDisable(2912);glMatrixMode(5889);glLoadIdentity();glOrtho(0,1280,720,0,-1,1);glMatrixMode(5888);glLoadIdentity();}
 void disk(float x,float y,float r,int c,float a=1){
  col(c,a);glBegin(6);v(x,y);for(int i=0;i<=48;i++)v(x+r*cos(i*pi/24),y+r*sin(i*pi/24));glEnd();}
@@ -209,6 +261,7 @@ const char* modes[]={"CORRIDA RÁPIDA","CARREIRA","ROLÊ LIVRE","DRIFT  /  90 S"
 #include "painel.hpp"
 void ui(){
  if(atlas){drawAtlas();return;}
+ if(screen==7){stadiumMenu();return;}
  if(screen==6){
  rect(0,0,475,720,ink,.96);txt(42,41,"PINTURA  /  TETO",34,mint);
  txt(46,104,"FRENTE DO CARRO",16);
@@ -218,7 +271,7 @@ void ui(){
  int b=cfgNow.art[i];rect(x,y,45,45,b?rgb(b-1):0x293751);
  if(cell==i)disk(x+22,y+22,9,rgb(pen));}
  for(int i=0;i<8;i++)rect(45+i*48,536,43,i==pen?33:20,rgb(i));
- txt(43,590,"TOQUE NA COR E PINTE",18);txt(43,623,"REPITA A COR PARA APAGAR",18);
+ txt(43,590,"TOQUE PARA PINTAR",18);txt(43,623,"REPITA PARA APAGAR",18);
  txt(43,665,"SALVAR E VOLTAR",18,mint);return;}
  if(screen!=1){
  bool main1=!screen,garage=screen==2;
@@ -229,30 +282,38 @@ void ui(){
  txt(33,88,main1?"MARÉ":garage?"GARAGEM":screen==3?"AJUSTES":screen==4?"PAUSA":won?"VITÓRIA":"FIM",main1?77:49,white,12);
  if(main1)txt(29,151,"ALTA",83,mint,17);
  vector<string> rows;
- if(main1)rows={modes[0],modes[1],modes[2],modes[3],"REI DA ORLA","MAPA DA ORLA","GARAGEM","AJUSTES","SAIR"};
+ if(main1)rows={modes[0],modes[1],modes[2],modes[3],"REI DA ORLA",data1.qualified?"CASTELÃO":"CASTELÃO   /   BLOQUEADO","MAPA DA ORLA","GARAGEM","AJUSTES","SAIR"};
  if(garage){
  Custom t=cfgNow;string pats[]={"LISA","DUPLA","LATERAL","LARGA"};
- rows={names[C],"COR BASE    "+num(t.paint+1),"PINTURA    "+pats[t.pattern],"CONTRASTE    "+num(t.accent+1),t.rims?"RODAS COLORIDAS":"RODAS PRATA",C==5?(t.wing?"ESCADA    SIM":"ESCADA    NÃO"):(t.wing?"AEROFÓLIO    SIM":"AEROFÓLIO    NÃO"),"MOTOR    "+num(t.motor)+"/3","PNEUS    "+num(t.tires)+"/3","DESENHAR TETO","VOLTAR"};
+ rows={names[C],"COR BASE    "+num(t.paint+1),"PINTURA    "+pats[t.pattern],"CONTRASTE    "+num(t.accent+1),t.rims?"RODAS COLORIDAS":"RODAS PRATA",C==7?(t.wing?"PAREDÃO    SIM":"PAREDÃO    NÃO"):C==5?(t.wing?"ESCADA    SIM":"ESCADA    NÃO"):(t.wing?"AEROFÓLIO    SIM":"AEROFÓLIO    NÃO"),"MOTOR    "+num(t.motor)+"/3","PNEUS    "+num(t.tires)+"/3","DESENHAR TETO","VOLTAR"};
  txt(44,145,"R$ "+num(data1.cash)+"    /    PEÇA R$ 600",18,gold);}
  if(screen==3)rows={qualities[quality],full?"ACELERAÇÃO AUTO":"PEDAL MANUAL",data1.manual?"MANUAL":"AUTOMÁTICO",climates[weather],radios[radio],string("LUZ    ")+hours[sunMode],string("IA    ")+levels[difficulty],portalBrake?"FREIO PORTAL   SIM":"FREIO PORTAL   NÃO","VOLTAR"};
  if(screen==4)rows={"CONTINUAR","REINICIAR","MENU"};
  if(screen==5){rows={"JOGAR DE NOVO","MENU"};txt(42,164,message,28,gold);txt(42,209,mode==3?num(score)+" PTS":num(elapsed)+" SEGUNDOS",22);}
  for(int i=0;i<(int)rows.size();i++){
- int y=(main1?260:garage?194:screen==3?198:277)+i*(main1?42:garage?44:50);
- if(i==sel)rect(34,y-10,334,41,mint,1,9);
+ int y=(main1?248:garage?194:screen==3?198:277)+i*(main1?39:garage?44:50);
+ if(i==sel)rect(34,y-10,334,main1?38:41,mint,1,9);
  txt(53,y,rows[i],21,i==sel?ink:white,3);}
- if(screen==0)txt(38,659,screen==3?"TOQUE PARA ALTERAR":"TOQUE PARA ESCOLHER",17,mint);
+ txt(38,659,"TOQUE PARA ESCOLHER",17,mint);
  glBegin(7);col(ink,0);v(498,560);v(1280,560);col(ink,.9);v(1280,720);v(498,720);glEnd();
  txt(664,610,string(legendary()?"UNO COM ESCADA":names[C])+"    /    ETAPA "+num(data1.stage%3+1)+" DE 3",23,gold,4);
  if(garage){txt(664,577,num(activeMotor().kw*(1+cfgNow.motor*.129)*1.36)+" CV    /    "+num(activeMotor().mass)+" KG    /    "+num(specs[C].cylinders)+" CILINDROS",17,mint);}
- if(main1&&data1.qualified)txt(674,548,"CLASSIFICADO PARA O CASTELÃO",20,gold,3);
- if(main1&&sel==4&&!data1.qualified){rect(480,455,800,117,ink,.92,18);
+ 
+ if(main1&&sel==5){
+  rect(480,455,800,117,ink,.93,18);
+  txt(522,475,"CASTELÃO   /   CLÁSSICO-REI",25,mint,3);
+  txt(522,514,data1.qualified?"Circuito de duas voltas e rolê livre":"Vença o Rei da Orla em menos de 03:30.00",19);
+  txt(522,545,data1.qualified?"TOQUE PARA ESCOLHER":"DESBLOQUEIO NA BEIRA-MAR",16,gold);
+ }
+ if(main1&&sel==4){rect(480,455,800,117,ink,.92,18);
  txt(522,475,"REI DA ORLA    /    PRAIA DO FUTURO > IRACEMA",23,mint,3);
  txt(522,511,"Vença em menos de 03:30.00, sem a escada.",19);
  txt(522,542,data1.qualified?"CLASSIFICADO PARA O CASTELÃO":"BÔNUS ÚNICO    R$ 4.000",17,gold);}
+ if(screen==5&&stadium)txt(528,148,"CLÁSSICO-REI    /    "+tempo(elapsed),24,mint);
  if(screen==5&&royal)txt(532,146,won&&elapsed<210?"CLASSIFICADO PARA O CASTELÃO":"META    1º LUGAR EM MENOS DE 03:30.00",23,gold);
+ if(garage&&C==7)txt(666,535,cfgNow.wing?"SOM    /    RGB À NOITE":"CAÇAMBA LIVRE",20,mint);
  if(garage&&C==5)txt(666,535,legendary()?"ESCADA EQUIPADA    /    420 KM/H":"SEM ESCADA    /    155 KM/H",21,white,3);
- txt(664,650,garage?"TOQUE NO ITEM PARA ALTERAR":"MARÉ ALTA     /     EDIÇÃO ANDROID",18);
+ txt(664,650,garage?"TOQUE PARA PERSONALIZAR":"MARÉ ALTA   /   ANDROID",18);
  }else{
  panel();
  if(hud&&!photo&&telemetry){rect(969,151,285,46,ink,.9);txt(979,165,"RSS "+num(rssMB)+" MiB   /   "+num(widthPx)+"x"+num(heightPx),15,mint);}}
@@ -265,3 +326,4 @@ void draw(int w,int h){widthPx=w;heightPx=h;glViewport(0,0,w,h);scene();ui();}
 #else
 #include "host.hpp"
 #endif
+

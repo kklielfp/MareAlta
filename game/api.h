@@ -31,7 +31,7 @@ Matrix* current=&model;
 vector<Matrix> stack;
 struct Vertex{float x,y,z,u,v,nx,ny,nz;unsigned char c[4];};
 struct Mesh{U id=0,count=0;};
-Mesh lists[301];
+Mesh lists[700];
 vector<Vertex> vertices;
 U active=0,building=0,uiProgram=0,stream=0,tex[3],primitive=7;
 bool textured=false;
@@ -56,7 +56,7 @@ void flush(){
 void beginList(U id,U){
  flush();building=id;prior=model;model=Matrix{};}
 void endList(){
- auto& mesh=lists[building];glGenBuffers(1,&mesh.id);glBindBuffer(GL_ARRAY_BUFFER,mesh.id);
+ auto& mesh=lists[building];if(!mesh.id)glGenBuffers(1,&mesh.id);glBindBuffer(GL_ARRAY_BUFFER,mesh.id);
  glBufferData(GL_ARRAY_BUFFER,vertices.size()*sizeof(Vertex),vertices.data(),GL_STATIC_DRAW);
  mesh.count=vertices.size();vertices.clear();building=0;model=prior;}
 void callList(U id){flush();auto& mesh=lists[id];if(!mesh.count)return;bind(mesh.id);uniforms(model);glDrawArrays(GL_TRIANGLES,0,mesh.count);}
@@ -147,3 +147,4 @@ void setup(){
 #define glBindTexture mobileGL::texture
 #define glDepthMask mobileGL::mask
 #define glUniform4f mobileGL::set4
+
