@@ -1,5 +1,9 @@
 # Maré Alta · Android 0.4.0
 
+[Baixar o APK Android 0.4.0](https://github.com/kklielfp/MareAlta/raw/refs/heads/Android/MareAlta-Android.apk) · [SHA-256](SHA256SUMS) · [Compilação](https://github.com/kklielfp/MareAlta/actions/runs/50449886937)
+
+Exporte o progresso antes de instalar. A assinatura mudou. Testado em Linux com Mesa, ainda sem validação em aparelho Android nesta versão.
+
 Versão de teste para Android 8.0 ou posterior com OpenGL ES 3.0.
 O APK universal inclui ARM de 32 e 64 bits e x86_64. Funciona offline. A imagem mantém a proporção 16:9 e pode deixar margens em telas mais largas.
 
