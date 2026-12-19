@@ -1,5 +1,5 @@
 void validate05(){
- string original=path;path="import-test-4";
+ string original=path;path="import-test-5";
  Save old;old.qualified=1;old.cash=5222;old.visits=4095;old.car=5;
  FILE*f=fopen("import-test-3","wb");assert(f&&fwrite(&old,584,1,f)==1);fclose(f);
  assert(loadProgress()&&C==5&&data1.visits==4095&&data1.qualified&&data1.cash==5222);

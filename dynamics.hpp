@@ -104,7 +104,7 @@ void contact(Driver&t){
  float ct=cos(t.a),st=sin(t.a),cs=cos(me.a),ss=sin(me.a);
  float proj=dx*ct+dz*st,side=dz*ct-dx*st;
  float longitudinal=abs(cos(me.a-t.a)),lateral=abs(sin(me.a-t.a));
- float r=(t.large?4.2:1.94)+longitudinal*1.79+.7*lateral,b=(t.large?1.17:.88)+.865*longitudinal+1.68*lateral;
+ float r=(t.large?4.2:t.pickup?2.55:1.94)+longitudinal*(C==7?2.45:1.79)+.7*lateral,b=(t.large?1.17:.88)+.865*longitudinal+lateral*(C==7?2.4:1.68);
  if(abs(proj)>=r||abs(side)>=b)return;
  bool front=(r-abs(proj))<(b-abs(side));
  float direction=(front?proj:side)>=0?1:-1,nx=direction*(front?ct:-st),nz=direction*(front?st:ct);

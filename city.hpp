@@ -35,6 +35,15 @@ void block(int i,int j){
  loaded[i][j]=true;
  srand(81+i*71+j*443);
  glNewList(1+i*5+j,4864);place(i*180,0,j*120);glBegin(7);
+ if(i==2&&!j){
+  box(90,0,-31,32,1.14,12,ink);
+  for(int s:{-1,1}){
+   box(90+s*14,0,-27,.72,10,.72,ink);
+   box(90+s*11,1,-27,3,6,2,0x222631);}
+  box(90,10,-31,31,.48,11,ink);
+  mat(7);for(int k=-9;k<=9;k++)box(90+k,1.16,-34,.74,3.4+2.1*cos(k*1.4),.16,k<0?mint:pink);
+  box(90,9.91,-25.44,30,.19,.3,white);mat(0);
+ }
  if(i==0||i==blocks){
  int x=i==0?-11:11;
  box(x,.57,0,.21,.4,22,0x8f999e);
@@ -45,7 +54,24 @@ void block(int i,int j){
  box(0,.56,11,22,.34,.24,0x929ba3);
  for(int x=-10;x<=10;x+=2)box(x,.05,11,.18,.84,.18,0x585961);}
  if(i<34){special(i,j);boulevard(i,j);}else if(i<blocks&&j<4)shore(i,j);
- if(i>=12&&i<22&&(j==1||j==2)){
+ if(i==10&&j==1){
+  // Cargo yard along the avenue.
+  mat(8);box(90,0,60,158,.19,98,0x80878a);mat(0);
+  for(int x=20;x<=155;x+=14)for(int l=0;l<2+(x/14)%3;l++){
+   int colors[]={0xc85539,0x326a83,0x168986,0xe5b254};
+   box(x,.2+2.62*l,29,13,2.6,3,colors[(x/14+l)%4]);
+   for(int n=-6;n<=6;n++)box(x+n,.24+2.62*l,27.46,.085,2.53,.1,0x405467);
+  }
+  for(int x:{41,117}){
+   for(int s:{-1,1}){
+    box(x+s*15,0,22,1.6,26,1.6,0xf08432);
+    box(x+s*15,0,48,1.6,26,1.6,0xf08432);
+    box(x+s*15,25,34,2,2,37,0xe36624);}
+   box(x,26,21,46,1.7,2,0xff9437);box(x,24,21,4,2,4,0x345673);
+   for(int k:{-1,1})box(x+k,14,20,.08,10,.08,ink);
+   box(x,11,20,11,3,3,0x2c798f);
+   mat(7);box(x,28,21,.44,.5,.44,0xff3322);mat(0);}
+ }else if(i>=12&&i<22&&(j==1||j==2)){
  for(int x=12;x<168;x+=4){
  float a=240-j*120+bend(i*180+x),b=240-j*120+bend(i*180+x+4);
  mat(10);col((x/4)%2?0x598f49:0x548848);

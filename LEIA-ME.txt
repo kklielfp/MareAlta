@@ -1,4 +1,4 @@
-MARÉ ALTA  •  FORTALEZA                              0.5.0 alpha
+MARÉ ALTA  •  FORTALEZA                              0.6.0 alpha
 Linux x86-64  /  C++17, SDL2 e OpenGL  /  offline
 
 INÍCIO
@@ -8,9 +8,25 @@ Extraia o ZIP em uma pasta nova. Entre na pasta MareAlta e execute
 
 A fonte.bin deve permanecer junto ao programa. Para iniciar de qualquer
 diretório, use o caminho do script jogar.sh com sh.
-Na primeira abertura, o jogo importa o progresso de ~/.mare-alta-v3
-ou, se ausente, ~/.mare-alta-v1. Os antigos arquivos ficam intactos.
-O novo progresso fica em ~/.mare-alta-v4 e os ajustes em ~/.mare-alta-v4.ajustes.
+Na primeira abertura, o jogo importa ~/.mare-alta-v4, v3 ou v1, nessa ordem.
+O novo save fica em ~/.mare-alta-v5 e os ajustes em ~/.mare-alta-v5.ajustes.
+As versões antigas continuam em disco.
+
+FORTALEZA VIVA  /  PC 0.6.0
+Visite os 18 pontos da Orla no Rolê Livre. Quem já tinha 16 pode ir
+direto ao 17 (Cais do Mucuripe) e ao 18 (Palco da Praia) com Tab e Enter.
+Avance após a viagem para registrar cada visita. O Castelão é independente.
+Na garagem, selecione Hilux 4x4 e use a sexta linha para remover ou
+recolocar o paredão. O acessório altera a massa, a aderência e a velocidade.
+P liga e desliga o paredão durante o jogo. L alterna as cores à noite.
+R muda a rádio separadamente. Comece com volume baixo.
+Cada carro de trânsito sorteia uma chance de 1% de ser a Hilux, com limite
+de uma Hilux NPC simultânea. Ônibus e rivais não participam do sorteio.
+No Rolê Livre, o tráfego da orla reage a sete cruzamentos sinalizados.
+F2 abre o modo foto. N alterna a luz e V muda o clima. As escolhas de
+luz e clima também valem ao voltar à corrida.
+O casco da Brasília está em casco.inc. Para recriá-lo com Blender 4.3
+execute blender -b -P bake.py na pasta do código e recompile com sh build.sh.
 
 SABIAGUABA  /  PC 0.5.0
 Garagem > primeira linha > A ou D até BRASÍLIA 1600. A cor 3 é amarela.
@@ -85,7 +101,7 @@ sem escada e 420 km/h com escada, uma brincadeira de física arcade.
 Em Mapa da Orla ou com Tab durante Rolê Livre, use W/S e Enter.
 A viagem rápida deixa o carro cerca de 42 metros antes do destino.
 Avance em direção ao ponto para registrar a descoberta ao chegar
-a menos de 32 metros. Os 16 pontos valem R$ 250 cada na primeira
+a menos de 32 metros. Os 18 pontos valem R$ 250 cada na primeira
 visita. Esc volta. A pista de drift é o destino 11.
 A via do Cocó faz curvas. Há também um trecho coberto na via interna
 ao sul e um espaço aberto para treinar drift perto da Praia do Futuro.
@@ -190,7 +206,7 @@ de DejaVu Sans Bold. Consulte LICENCA-FONTE.txt.
 
 Os marcos da orla são interpretações artísticas simplificadas.
 As posições e distâncias não reproduzem a geografia real da cidade.
-A versão não inclui motos, semáforos funcionais ou um sistema viário
+A versão não inclui motos ou um sistema viário
 completo com desníveis. A direção mantém o estilo
 da versão 0.2. A dificuldade, o clima e o veículo afetam os tempos.
 

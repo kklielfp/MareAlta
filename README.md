@@ -1,8 +1,12 @@
 # Maré Alta
 
-**Sabiaguaba · PC 0.5.0 alpha** · Corrida e exploração offline em Fortaleza.
+**Fortaleza Viva · PC 0.6.0 alpha** · Corrida e exploração offline em Fortaleza.
 
-[Baixar para Linux x86-64](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.5.0/MareAlta-0.5.0-Linux-x86_64.zip) · [Ver a release e o SHA-256](https://github.com/kklielfp/MareAlta/releases/tag/pc-v0.5.0)
+[Baixar para Linux x86-64](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.6.0/MareAlta-0.6.0-Linux-x86_64.zip) · [Ver a release e o SHA-256](https://github.com/kklielfp/MareAlta/releases/tag/pc-v0.6.0)
+
+![Hilux com paredão RGB na Ponte da Foz](docs/Hilux-RGB.png)
+
+Visite os **18 pontos turísticos** no Rolê Livre para liberar a **Hilux 4x4**. A garagem permite remover e reinstalar o paredão. Use **P** para ligar ou desligar a batida e **L** para trocar as cores à noite. Comece com o volume baixo.
 
 ![Brasília amarela junto às jangadas ao pôr do sol](docs/Brasilia-Amarela.png)
 
@@ -12,7 +16,7 @@ Na **Garagem**, use **A/D** na primeira linha para escolher a **Brasília 1600**
 
 | Plataforma | Download direto | Requisitos |
 | --- | --- | --- |
-| **PC** | **[Linux com torcidas · ZIP](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.5.0/MareAlta-0.5.0-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
+| **PC** | **[Linux com torcidas · ZIP](https://github.com/kklielfp/MareAlta/releases/download/pc-v0.6.0/MareAlta-0.6.0-Linux-x86_64.zip)** | Linux x86-64, SDL2, OpenGL e EGL |
 | **Celular** | **[Baixar para Android · APK](https://raw.githubusercontent.com/kklielfp/MareAlta/PC/.github/releases/android-v0.3.2-mobile.2/MareAlta-Android-0.3.2-mobile.2.apk)** | Android 8.0 ou superior, OpenGL ES 3.0 |
 
 [Ver todas as versões](https://github.com/kklielfp/MareAlta/releases)
@@ -23,8 +27,8 @@ Baixe o **ZIP para Linux com torcidas** na tabela. Se o arquivo estiver em `~/Do
 
 ```bash
 cd ~/Downloads &&
-unzip -n MareAlta-0.5.0-Linux-x86_64.zip -d MareAlta-0.5.0 &&
-cd MareAlta-0.5.0/MareAlta &&
+unzip -n MareAlta-0.6.0-Linux-x86_64.zip -d MareAlta-0.6.0 &&
+cd MareAlta-0.6.0/MareAlta &&
 chmod +x mare-alta jogar.sh &&
 ./jogar.sh
 ```
@@ -32,14 +36,14 @@ chmod +x mare-alta jogar.sh &&
 **Para jogar de novo**, basta executar este comando.
 
 ```bash
-~/Downloads/MareAlta-0.5.0/MareAlta/jogar.sh
+~/Downloads/MareAlta-0.6.0/MareAlta/jogar.sh
 ```
 
-Mantenha `fonte.bin` e a pasta `torcidas/` junto ao executável. Ao abrir a versão 0.5.0 pela primeira vez, o jogo importa o progresso de `~/.mare-alta-v3` para `~/.mare-alta-v4` e preserva o arquivo antigo.
+Mantenha `fonte.bin` e a pasta `torcidas/` junto ao executável. Ao abrir a versão 0.6.0 pela primeira vez, o jogo importa o progresso de `~/.mare-alta-v4` para `~/.mare-alta-v5` e preserva o arquivo antigo.
 
 ### Da orla às dunas
 
-O mapa principal agora tem **8,64 km e 16 destinos**. No Rolê Livre, abra o mapa com **Tab**, escolha um ponto com **W/S** e pressione **Enter** para viajar. Cada descoberta vale R$ 250 na primeira visita.
+O mapa principal agora tem **8,64 km e 18 destinos**. No Rolê Livre, abra o mapa com **Tab**, escolha um ponto com **W/S** e pressione **Enter** para viajar. Cada descoberta vale R$ 250 na primeira visita.
 
 | Ponto | O que explorar |
 | --- | --- |
@@ -47,6 +51,8 @@ O mapa principal agora tem **8,64 km e 16 destinos**. No Rolê Livre, abra o map
 | 14 · Ponte da Foz | Estais e iluminação refletida no asfalto molhado |
 | 15 · Dunas da Sabiaguaba | Curvas na avenida paralela ao sul |
 | 16 · Parque Eólico | Turbinas em movimento |
+| 17 · Cais do Mucuripe | Guindastes e contêineres |
+| 18 · Palco da Praia | Palco iluminado junto à orla |
 
 ![Brasília amarela atravessando a Ponte da Foz à noite na chuva](docs/Ponte-da-Foz.png)
 
@@ -92,12 +98,12 @@ O APK já é o instalador. Abra o arquivo diretamente, sem descompactar.
 <details>
 <summary>Baixou o código-fonte pelo botão Code? Veja como compilar no Linux</summary>
 
-O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.5.0 com curl e unzip, execute em uma pasta de trabalho livre.
+O ZIP de código-fonte precisa ser compilado. Instale g++ com C++17, SDL2, OpenGL e EGL. Para obter a versão 0.6.0 com curl e unzip, execute em uma pasta de trabalho livre.
 
 ```bash
-curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.5.0 -o MareAlta-fonte.zip &&
+curl -fL https://codeload.github.com/kklielfp/MareAlta/zip/refs/tags/pc-v0.6.0 -o MareAlta-fonte.zip &&
 unzip -n MareAlta-fonte.zip &&
-cd MareAlta-pc-v0.5.0 &&
+cd MareAlta-pc-v0.6.0 &&
 sh build.sh &&
 sh jogar.sh
 ```

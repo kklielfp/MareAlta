@@ -5,9 +5,9 @@ vector<Track> tracks;
 float yawRate=0,shiftTime=0,driftPoints=0,combo=1,chain=0,impactWait=0,hitSound=0;
 int difficulty=1;
 struct Motor{float mass,kw,drag,mu,ratio;int cylinders;};
-constexpr Motor specs[]={{982,66,.65,1.01,47,3},{1110,112,.66,1.07,56,4},{1330,150,.69,1.09,62,4},{1470,302,.61,1.17,78,6},{1435,420,.66,1.21,85,10},{848,51,.67,.986,43.0556,4},{890,48,.76,.948,39.2,4}};
+constexpr Motor specs[]={{982,66,.65,1.01,47,3},{1110,112,.66,1.07,56,4},{1330,150,.69,1.09,62,4},{1470,302,.61,1.17,78,6},{1435,420,.66,1.21,85,10},{848,51,.67,.986,43.0556,4},{890,48,.76,.948,39.2,4},{2010,155,.97,.969,51,4}};
 bool legendary(){return C==5&&cfgNow.wing;}
-Motor activeMotor(){return legendary()?Motor{932,990,.57,1.18,116.66667,4}:specs[C];}
+Motor activeMotor(){if(C==7&&cfgNow.wing)return {2270,155,1.21,.899,49,4};return legendary()?Motor{932,990,.57,1.18,116.66667,4}:specs[C];}
 float redline(int gear){
  constexpr float share[]={0,.257,.423,.59,.749,.893,1};
  return (activeMotor().ratio+(legendary()?0:cfgNow.motor*1.6f))*share[gear];}
