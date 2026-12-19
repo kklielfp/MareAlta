@@ -1,5 +1,6 @@
 #include "api.h"
 #include <chrono>
+#include <random>
 constexpr float pi=3.14159265f;
 constexpr int ink=0x091221,white=0xf2f7ff,mint=0x39ffda,pink=0xff4166,gold=0xffcc42;
 float light=1;
@@ -31,17 +32,18 @@ void box(float x,float y,float z,float w,float h,float d,int c,float k=1){
  for(float q:{a,b}){col(c,1,k*.69);v(q,y,l);v(q,y,r);v(q,t,r);v(q,t,l);}}
 struct Pt{float x,z;};
 float dist(Pt a,Pt b){return hypot(a.x-b.x,a.z-b.z);}
-struct Driver {Pt p;float a=0,s=0;int goal=0;bool large=false;};
+struct Driver {Pt p;float a=0,s=0;int goal=0;bool large=false,pickup=false;};
 Driver me;vector<Driver> bots(3),traffic(20);
 vector<Pt> route;
 int palette[]={0xf63639,0x129cff,0xffac13,0x28ddb0,0xeaeefa,0x333947,0xb363fa,0xff478c};
-const char* names[]={"CAJU 1.0","BRISA GT","SERTÃO RS","ATLÂNTICO 6","FÊNIX V10","UNO 1.0","BRASÍLIA 1600"};
+const char* names[]={"CAJU 1.0","BRISA GT","SERTÃO RS","ATLÂNTICO 6","FÊNIX V10","UNO 1.0","BRASÍLIA 1600","HILUX 4X4"};
 struct Custom {int paint,accent,pattern,wing,motor,tires,rims;B art[64]={};};
-struct Save{int cash=1800,stage=0,car=0,manual=0,best=0;Custom cfg[6]={{2,5},{1,4},{0,5},{4,0},{6,3},{4,5,0,1}};unsigned visits=0;int qualified=0;float royal=0;Custom brasilia{2,5};} data1;
+struct Save{int cash=1800,stage=0,car=0,manual=0,best=0;Custom cfg[6]={{2,5},{1,4},{0,5},{4,0},{6,3},{4,5,0,1}};unsigned visits=0;int qualified=0;float royal=0;Custom brasilia{2,5},hilux{4,0,0,1};int unlocked=0;} data1;
 #define C data1.car
-#define cfgNow (C==6 ? data1.brasilia : data1.cfg[C])
+#define cfgNow (C==7?data1.hilux:C==6 ? data1.brasilia : data1.cfg[C])
 int rgb(int p){return palette[p%8];}
 #include "render.hpp"
+extern float clock1;
 #include "carros.hpp"
 extern int quality;extern float clock1;
 #include "city.hpp"
@@ -54,6 +56,8 @@ string message,path;
 P win;
 #include "state.hpp"
 #include "clima.hpp"
+constexpr U allSites=(1u<<totalSites)-1;
+bool discovered(){return (data1.visits&allSites)==allSites;}
 void save(){
  string tmp=path+".novo";FILE*f=fopen(tmp.c_str(),"wb");
  if(!f)return;
@@ -62,20 +66,20 @@ void save(){
 // Keep the v3 prefix byte-for-byte. Never overwrite an older save on import.
 static_assert(__builtin_offsetof(Save,brasilia)==584);
 bool loadProgress(){
- for(int version:{4,3,1}){
+ for(int version:{5,4,3,1}){
   string file=path.substr(0,path.size()-1)+to_string(version);
   FILE*f=fopen(file.c_str(),"rb");if(!f)continue;
   Save s;
-  size_t size=version==4?sizeof(Save):version==1?5*sizeof(int)+5*sizeof(Custom):584;
+  size_t size=version==5?sizeof(Save):version==4?__builtin_offsetof(Save,hilux):version==1?5*sizeof(int)+5*sizeof(Custom):584;
   bool ok=fread(&s,1,size,f)==size;
   fclose(f);
   auto validCfg=[](const Custom&t){
    return unsigned(t.pattern)<4&&unsigned(t.paint)<8&&unsigned(t.accent)<8&&unsigned(t.motor)<4&&unsigned(t.tires)<4;
   };
   for(auto&t:s.cfg)ok=ok&&validCfg(t);
-  if(!ok||!validCfg(s.brasilia)||unsigned(s.car)>=(version==4?7u:version==1?5u:6u)||unsigned(s.stage)>=100000||unsigned(s.cash)>=1000000000)return false;
-  data1=s;bestTimes[3]=s.royal;
-  if(version!=4){settingsFile=file+".ajustes";settings(false);settingsFile=path+".ajustes";settings(true);save();}
+  if(!ok||!validCfg(s.brasilia)||!validCfg(s.hilux)||unsigned(s.car)>=(version==5?8u:version==4?7u:version==1?5u:6u)||unsigned(s.stage)>=100000||unsigned(s.cash)>=1000000000)return false;
+  data1=s;if(discovered())data1.unlocked=1;if(C==7&&!data1.unlocked)C=0;bestTimes[3]=s.royal;
+  if(version!=5){settingsFile=file+".ajustes";settings(false);settingsFile=path+".ajustes";settings(true);save();}
   return true;
  }
  return false;
@@ -91,6 +95,13 @@ void finish(bool);
 void contact(Driver&);
 float angle(float);
 #include "circuito.hpp"
+static mt19937 rng06;
+void rollCar(Driver &t){
+ t.pickup=false;
+ if(t.large||uniform_int_distribution<int>(1,100)(rng06)!=1)return;
+ for(const auto &other:traffic)if(other.pickup)return;
+ t.pickup=true;t.s=42;
+}
 void start(int m){
  if(m>=5&&!data1.qualified){note("VENÇA O REI DA ORLA");return;}
  stadium=m>=5;
@@ -121,6 +132,7 @@ void start(int m){
  float x=1940+float(((i-20)/5)*411+row*37);
  traffic[i]={{x,float(row*120+(i%2?7:-7))},i%2?0.f:pi,10.f+i%6};}
  for(int k:{21,37,53,64})traffic[k].large=true;
+ for(auto&t:traffic)rollCar(t);
  wait1=m<2?3:0;}
 void finish(bool ok){
  if(ok&&mode<2&&(bestTimes[raceID]==0||bestTimes[raceID]>elapsed)){bestTimes[raceID]=elapsed;settings(true);}
@@ -130,6 +142,7 @@ void finish(bool ok){
  data1.best=max(score,data1.best);save();message="+ R$ "+to_string(prize);menu(5);}
 float angle(float a){return remainder(a,2*pi);}
 #include "dynamics.hpp"
+#include "transito.hpp"
 void update(float dt,const B*k){
  clock1+=dt;msgtime-=dt;
  if(screen!=1||atlas)return;
@@ -148,14 +161,18 @@ void update(float dt,const B*k){
  if(mode==2)for(int k=0;k<totalSites;k++){
  auto loc=sights[k];
  if(!(data1.visits&(1u<<k))&&dist(p,{loc.x,loc.z})<32){
- data1.visits|=1u<<k;data1.cash+=250;save();note(string(loc.name)+"  + R$ 250");}}
+ data1.visits|=1u<<k;data1.cash+=250;
+ if(discovered()&&!data1.unlocked){data1.unlocked=1;note("HILUX 4X4 DESBLOQUEADA!");msgtime=5;}
+ else note(string(loc.name)+"  + R$ 250");
+ save();}}
  
  int ti=0;
  for(auto&t:traffic){
- t.s+=(11+ti%6-t.s)*dt*.67;ti++;
+ float target=flowSpeed(t,t.pickup?42:11+ti%6);ti++;
+ t.s+=target<t.s?max(-9.f*dt,target-t.s):(target-t.s)*dt*.67;
  t.p.x+=cos(t.a)*t.s*dt;
- if(t.p.x>X+5)t.p.x=-5;
- if(t.p.x<-5)t.p.x=X+5;
+ if(t.p.x>X+5){t.p.x=-5;rollCar(t);t.s=t.pickup?42:12;}
+ if(t.p.x<-5){t.p.x=X+5;rollCar(t);t.s=t.pickup?42:12;}
  if((ti>8&&ti<=12)||(ti>20&&(ti-21)%5==2)){
  t.p.z=240+(cos(t.a)>0?7:-7)+bend(t.p.x);}
  contact(t);}
@@ -188,13 +205,16 @@ void key(int b){
  return;}
  if(!stadium&&screen==1&&mode==2&&!photo&&b==43){selectedSite=destination;atlas=true;return;}
  if(screen==1&&b==59){photo=!photo;orbit=me.a-.83;aim=.73;return;}
- if(photo){if(esc)photo=false;return;}
+ if(photo){if(esc)photo=false;else if(b==17)sunMode=(sunMode+1)%4;else if(b==25)weather=(weather+1)%3;return;}
  if(screen==1&&b==60){telemetry=!telemetry;return;}
  if(screen==1&&b==11){hud=!hud;return;}
  if(b==23&&stadium&&screen==1){
   if(!stands::available){note("BATUCADA SINTÉTICA");return;}
   stands::enabled=!stands::enabled;
   note(stands::enabled?"TORCIDAS  /  8 BITS":"TORCIDAS  /  SINTÉTICO");return;}
+ if(screen==1&&C==7&&cfgNow.wing){
+ if(b==19){soundWall=!soundWall;note(soundWall?"PAREDÃO LIGADO":"PAREDÃO DESLIGADO");return;}
+ if(b==15){rgbMode=(rgbMode+1)%4;note(rgbMode?"RGB  /  COR "+to_string(rgbMode):"RGB  /  CICLO");return;}}
  if(b==21){station=radio=(radio+1)%4;note(radios[radio]);return;}
  if(b==68){full=!full;resize();return;}
  if(screen==6){
@@ -238,7 +258,7 @@ void key(int b){
  if(screen==2){
  Custom&t=cfgNow;
  switch(sel){
- case 0:change(C,7);break;case 1:change(t.paint,8);break;case 2:change(t.pattern,4);break;
+ case 0:if(!data1.unlocked&&((C==6&&d>0)||(C==0&&d<0)))note("HILUX  /  VISITE OS 18 PONTOS");change(C,data1.unlocked?8:7);break;case 1:change(t.paint,8);break;case 2:change(t.pattern,4);break;
  case 3:change(t.accent,8);break;case 4:t.rims^=1;break;case 5:t.wing^=1;break;
  case 6:case 7:if(enter){int&n=sel==6?t.motor:t.tires;if(n<3&&data1.cash>=600){data1.cash-=600;n++;note("INSTALADO");}else note(n==3?"NÍVEL MÁXIMO":"SALDO INSUFICIENTE");}break;
  case 8:menu(6);break;case 9:menu(0);break;}save();return;}
@@ -280,7 +300,7 @@ void ui(){
  if(main1)rows={modes[0],modes[1],modes[2],modes[3],"REI DA ORLA",data1.qualified?"CASTELÃO":"CASTELÃO   /   BLOQUEADO","MAPA DA ORLA","GARAGEM","AJUSTES","SAIR"};
  if(garage){
  Custom t=cfgNow;string pats[]={"LISA","DUPLA","LATERAL","LARGA"};
- rows={names[C],"COR BASE    "+num(t.paint+1),"PINTURA    "+pats[t.pattern],"CONTRASTE    "+num(t.accent+1),t.rims?"RODAS COLORIDAS":"RODAS PRATA",C==5?(t.wing?"ESCADA    SIM":"ESCADA    NÃO"):(t.wing?"AEROFÓLIO    SIM":"AEROFÓLIO    NÃO"),"MOTOR    "+num(t.motor)+"/3","PNEUS    "+num(t.tires)+"/3","DESENHAR TETO","VOLTAR"};
+ rows={names[C],"COR BASE    "+num(t.paint+1),"PINTURA    "+pats[t.pattern],"CONTRASTE    "+num(t.accent+1),t.rims?"RODAS COLORIDAS":"RODAS PRATA",C==7?(t.wing?"PAREDÃO    SIM":"PAREDÃO    NÃO"):C==5?(t.wing?"ESCADA    SIM":"ESCADA    NÃO"):(t.wing?"AEROFÓLIO    SIM":"AEROFÓLIO    NÃO"),"MOTOR    "+num(t.motor)+"/3","PNEUS    "+num(t.tires)+"/3","DESENHAR TETO","VOLTAR"};
  txt(44,145,"R$ "+num(data1.cash)+"    /    PEÇA R$ 600",18,gold);}
  if(screen==3)rows={qualities[quality],full?"TELA CHEIA":"JANELA",data1.manual?"MANUAL":"AUTOMÁTICO",climates[weather],radios[radio],string("LUZ    ")+hours[sunMode],string("IA    ")+levels[difficulty],portalBrake?"FREIO PORTAL   SIM":"FREIO PORTAL   NÃO","VOLTAR"};
  if(screen==4)rows={"CONTINUAR","REINICIAR","MENU"};
@@ -293,7 +313,7 @@ void ui(){
  glBegin(7);col(ink,0);v(498,560);v(1280,560);col(ink,.9);v(1280,720);v(498,720);glEnd();
  txt(664,610,string(legendary()?"UNO COM ESCADA":names[C])+"    /    ETAPA "+num(data1.stage%3+1)+" DE 3",23,gold,4);
  if(garage){txt(664,577,num(activeMotor().kw*(1+cfgNow.motor*.129)*1.36)+" CV    /    "+num(activeMotor().mass)+" KG    /    "+num(specs[C].cylinders)+" CILINDROS",17,mint);}
- if(main1){rect(1080,31,132,41,ink,.90,10);txt(1112,43,"v0.5.0",18,mint,2);}
+ if(main1){rect(1080,31,132,41,ink,.90,10);txt(1112,43,"v0.6.1",18,mint,2);}
  if(main1&&sel==5){
   rect(480,455,800,117,ink,.93,18);
   txt(522,475,"CASTELÃO   /   CLÁSSICO-REI",25,mint,3);
@@ -306,6 +326,7 @@ void ui(){
  txt(522,542,data1.qualified?"CLASSIFICADO PARA O CASTELÃO":"BÔNUS ÚNICO    R$ 4.000",17,gold);}
  if(screen==5&&stadium)txt(528,148,"CLÁSSICO-REI    /    "+tempo(elapsed),24,mint);
  if(screen==5&&royal)txt(532,146,won&&elapsed<210?"CLASSIFICADO PARA O CASTELÃO":"META    1º LUGAR EM MENOS DE 03:30.00",23,gold);
+ if(garage&&C==7)txt(666,535,cfgNow.wing?"P   SOM    /    L   RGB":"CAÇAMBA LIVRE",20,mint);
  if(garage&&C==5)txt(666,535,legendary()?"ESCADA EQUIPADA    /    420 KM/H":"SEM ESCADA    /    155 KM/H",21,white,3);
  txt(664,650,garage?"A D   PERSONALIZAR      ENTER   INSTALAR":"WASD   GUIAR     SHIFT   NITRO     ESPAÇO   DRIFT",18);
  }else{
@@ -322,10 +343,11 @@ void shot(string file){
 #include "test04.hpp"
 #include "teste_som.hpp"
 #include "test05.hpp"
+#include "test06.hpp"
 int main(int argc,char**argv){
  bool test=argc>1&&string(argv[1])=="--teste";
- path=string(getenv("HOME")?getenv("HOME"):".")+"/.mare-alta-v4";
- stands::load();
+ path=string(getenv("HOME")?getenv("HOME"):".")+"/.mare-alta-v5";
+ U dev=0;grave::init();stands::load();
  if(test){
  path="teste-v3.tmp";setenv("EGL_PLATFORM","surfaceless",1);
  P display=eglGetDisplay(nullptr),config;int n,attr[]={12339,1,12352,8,12325,24,12344},size[]={12375,1280,12374,720,12344};
@@ -339,9 +361,9 @@ int main(int argc,char**argv){
  win=SDL_CreateWindow("Maré Alta / Fortaleza",0x2fff0000,0x2fff0000,960,540,2|4);
  if(!win||!SDL_GL_CreateContext(win)){puts(SDL_GetError());return 1;}
  resize();SDL_GL_SetSwapInterval(1);
- SDL_Init(16);Audio spec={44100,32784,2,0,1024,0,0,audio,nullptr};U dev=SDL_OpenAudioDevice(nullptr,0,&spec,nullptr,0);if(dev)SDL_PauseAudioDevice(dev,0);}
+ SDL_Init(16);Audio spec={44100,32784,2,0,1024,0,0,audio,nullptr};dev=SDL_OpenAudioDevice(nullptr,0,&spec,nullptr,0);if(dev)SDL_PauseAudioDevice(dev,0);}
  localSky.init(test?42u:U(chrono::steady_clock::now().time_since_epoch().count()));
- arena::matchSeed=localSky.seed^0xf0cace01u;
+ rng06.seed(localSky.seed);arena::matchSeed=localSky.seed^0xf0cace01u;
  glEnable(3042);glBlendFunc(770,771);font();initRender();city();
  if(test){
  assert(!portalBrake);
@@ -413,7 +435,7 @@ for(float&record:bestTimes)record=0;
  if(i%3500==0){key(27);C=rand()%5;}
  update(.01,k);assert(isfinite(me.s)&&isfinite(me.a)&&abs(me.s)<105&&me.p.x>=-10&&me.p.x<=X+10&&me.p.z>=-10&&me.p.z<=490);}
  printf("45000 passos de estresse: OK\n");
- validateExpansion();validate04();validateSound();validate05();remove(path.c_str());puts("OK");return 0;}
+ validateExpansion();validate04();validateSound();validate05();validate06();remove(path.c_str());puts("OK");return 0;}
  U last=SDL_GetTicks(),tick=last;int frames=0;
  while(running){
  alignas(8) B e[64];
@@ -429,6 +451,7 @@ for(float&record:bestTimes)record=0;
  const B*k=SDL_GetKeyboardState(nullptr);
  while(dt>0){float step=min(.01f,dt);update(step,k);dt-=step;}
  mixState();
+ if(!dev)beatMillis=int(fmod(clock1,.45)*1000);
  int w,h;SDL_GL_GetDrawableSize(win,&w,&h);draw(w,h);SDL_GL_SwapWindow(win);frames++;
  U spent=SDL_GetTicks()-now;if(spent<8)SDL_Delay(8-spent);}
  settings(true);SDL_Quit();return 0;}

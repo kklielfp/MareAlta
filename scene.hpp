@@ -12,10 +12,11 @@ void world(Pt p,float range,float a,bool show,bool reflected){
  turbines(p,range);signs(p,range);
  if(!reflected)people(p); }
  if(show||reflected||screen==7)return;
+ if(!stadium)semaforos(p,range);
  int j=0;
  auto render=[&](Driver t,int n,bool opponent){
  float d=dist(p,t.p);if(d>min(range,218.f))return;
- place(t.p.x,0,t.p.z,t.a);if(t.large)bus();else car(n%5,{n%8,4,0,0,0,0,0},elapsed*t.s*177,false,d>42);
+ place(t.p.x,0,t.p.z,t.a);if(t.pickup)car(7,{4,0,0,1},elapsed*t.s*150,false,d>42);else if(t.large)bus();else car(n%5,{n%8,4,0,0,0,0,0},elapsed*t.s*177,false,d>42);
  if(opponent&&d<95){glBegin(7);mat(7);col(gold);v(0,2.3,-.22);v(0,2.3,.22);v(0,2,0);v(0,2,0);mat(0);glEnd();}
  pop();};
  for(auto t:traffic)render(t,j++,false);
@@ -50,14 +51,16 @@ void scene(){
  float far1=quality==0?235:quality==1?335:475;
  float arm=photo?rangePhoto:show?5.98:cam==0?6.48+.012*abs(me.s)+air*.27:cam==1?0:-1.06;
  if(intro>0)arm=6.48-intro*1.31;
+ if(C==7&&!photo&&!preview&&(show||!cam))arm+=1.37;
  float cx=p.x-arm*cos(a),cz=p.z-arm*sin(a);
  if(!track&&!show&&!photo&&cam==0)while(arm>3.66&&!plaza(cx,cz)&&!((park(cx)||duneRoad(cx))&&cz>120&&cz<360)&&abs(remainder(cx,180.f))>12&&abs(remainder(cz,120.f))>12){arm-=.3;cx=p.x-arm*cos(a);cz=p.z-arm*sin(a);}
  float cy=photo?altitude:show?1.46:cam==0?2.63:cam==1?1.19:1.07;
  float pitch=(show?5.7:cam?2.9:10.3)*pi/180;
  if(preview){cy=13;pitch=.035;}
  if(intro>0){cy=2.63-1.46*intro;pitch=(10.3-5.46*intro)*pi/180;}
+ if(C==7&&!photo&&!preview){cy+=show?.53:cam?.24:1.04;if(!show&&!cam)pitch+=.075;}
  if(photo)pitch=atan2(altitude-aim,rangePhoto);
- if(!show&&!photo){cy+=shake*.084*sin(clock1*59);pitch+=.006*shake*cos(clock1*35);}
+ if(!show&&!photo){cy+=.026f*pulse06()*powerLevel.load()*.001f*sin(clock1*94);cy+=shake*.084*sin(clock1*59);pitch+=.006*shake*cos(clock1*35);}
  light=preview?.14f:show&&screen!=3?.94f:sunLevel(cycle,sunMode);
  Climate airState=(show&&screen!=3)||preview?Climate{}:skyNow();
  float rain=airState.rain;
@@ -73,6 +76,18 @@ void scene(){
  uniform4("view",cos(a),sin(a),sin(pitch),cos(pitch));
  uniform4("eye",cx,cy,cz,far1);uniform4("env",light,rain,clock1,quality);
  uniform4("head",p.x,p.z,cos(me.a),sin(me.a));
+ Pt source=p;float strength=0;
+ if(!show&&!preview&&light<.79){
+  auto lamp=[&](const Driver &d){
+   source={d.p.x-1.8f*cos(d.a),d.p.z-1.8f*sin(d.a)};
+   strength=(1-light)*(.57+.86*pulse06());
+  };
+  if(C==7&&cfgNow.wing&&soundWall)lamp(me);
+  else if(!track)for(auto&t:traffic)if(t.pickup&&dist(p,t.p)<150)lamp(t);
+ }
+ int led=led06(0);
+ uniform4("rig",source.x,source.z,0,strength);
+ uniform4("rigColor",(led>>16)/255.f,((led>>8)&255)/255.f,(led&255)/255.f,1);
  uniform4("frame",widthPx,heightPx,0,0);
  auto sky=[](){
  glPushMatrix();glLoadIdentity();glDepthMask(0);glBegin(7);mat(1);col(white);v(-220,-160,-80);v(220,-160,-80);v(220,160,-80);v(-220,160,-80);glEnd();glDepthMask(1);pop();};

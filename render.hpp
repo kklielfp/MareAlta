@@ -22,7 +22,7 @@ void main(){
 }
 )GLSL";
 const char *fragment=R"GLSL(#version 120
-uniform vec4 eye,env,head,frame,meteo;
+uniform vec4 eye,env,head,frame,meteo,rig,rigColor;
 uniform sampler2D noiseMap,mirror;
 varying vec3 p,sculptNormal,relativePos;
 varying vec4 base;
@@ -224,6 +224,22 @@ void main(){
    float seam=smoothstep(.487,.5,max(a.x,a.y));
    c=(c*(.68+noise2d(uv*.13)*.37+noise2d(uv*.027)*.26)+.037*seam)*illumination;
  }else c*=illumination*shade;
+ // The nearest sound system spills light into the street, with long
+ // highlights along the viewing direction on wet pavement.
+ if(rig.w>0. && id!=1 && id!=7 && len<160.){
+  vec3 delta=p-vec3(rig.x,1.76,rig.y);
+  float dist2=dot(delta,delta);
+  float spill=max(0.,1.-dist2*.0044);
+  float amount=spill*spill*.19;
+  if(id==2){
+   vec2 axis=normalize(rig.xy-eye.xz+vec2(.0001));
+   float along=dot(delta.xz,axis);
+   float lateral=dot(delta.xz,vec2(axis.y,-axis.x));
+   float shine=sat(1.-abs(lateral)*.64)*sat(1.-abs(along)*.074);
+   amount+=water*shine*shine*(.68+.48*noise2d(p.xz*.39));
+  }
+  c+=rigColor.rgb*amount*rig.w;
+ }
  float haze=smoothstep(.05,1.,len/eye.w*(1.+.43*rain));
  if(high>.5){
    c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.105);

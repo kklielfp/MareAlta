@@ -7,11 +7,11 @@ const Shape shapes[]={
  {2.245,.968,1.272,.786,-2.043,-.835,.235,1.18,.354},
  {2.301,1.023,1.152,.698,-1.891,-.89,.152,1.27,.353},
  {1.837,.822,1.49,.894,-1.79,-1.57,.29,.99,.299},
- {2.025,.803,1.475,.852,-1.89,-1.493,.452,1.053,.302}};
+ {2.025,.803,1.475,.852,-1.89,-1.493,.452,1.053,.302},{2.55,.955,1.77,1.06,-.87,-.76,.79,1.43,.379}};
 bool braking=false;
 float lean=0,pitchBody=0,wheelAngle=0;
 void wheel(float r,int sign,int paint,int type,bool far){
- int steps=far?10:32;
+ int steps=far?10:28;
  glBegin(7);mat(11);
  for(int i=0;i<steps;i++){
  float a=i*2*pi/steps,b=(i+1)*2*pi/steps;
@@ -24,17 +24,38 @@ void wheel(float r,int sign,int paint,int type,bool far){
  ring(.52,.142,.40,.145,i%4<2?0x25282b:paint);ring(.40,.145,.30,.166,paint);
  ring(.30,.166,.25,.169,0x555458);ring(.25,.169,0,.18,i%4?0xa1a8ad:0x767a7c);continue;}
  ring(.65,.115,0,.115,0x242734);
- if(!far){ring(.565,.118,.274,.118,0x656673);ring(.207,.138,0,.138,paint);
+ if(!far){
+ if(i%7==0){ring(.95,.128,.927,.129,0x393c44);ring(.621,.137,.543,.14,0x1a1c24);}
+ ring(.565,.118,.274,.118,0x656673);ring(.207,.138,0,.138,paint);
  if(i%(type>2?4:8)<(type>2?1:2)){col(paint);pt(.68,a,.131);pt(.68,b,.131);pt(.119,b+.23,.14);pt(.119,a+.23,.14);}}
  }
  mat(0);glEnd();}
-#include "brasilia.hpp"
+#include "classic.hpp"
+#include "pickup.hpp"
 void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  int c=type==6&&cfg.paint==2?0xffd505:rgb(cfg.paint),stripe=rgb(cfg.accent);
  auto g=shapes[type];float L=g.L,w=g.w,h=g.h,b=g.b;
  bool sport=type==3||type==4;bool ladder=type==5&&cfg.wing;if(type==5)cfg.wing=0;
- float axle=type==6?1.2f:L*.656f;
+ float axle=type==7?1.566f:type==6?1.2f:L*.656f;
  // Soft contact shadow with a denser centre.
+ // Silhouette LOD for distant traffic. Four dark tyres and signalling
+ // surfaces stay readable when the body occupies only a few pixels.
+ if(far&&type<6){
+  glBegin(7);mat(4);box(0,.205,0,2*L,b-.205,1.96*w,c);
+  mat(5);col(ink);
+  for(int s:{-1,1}){
+   float x=s>0?g.nose:g.rear,q=s>0?g.wind:g.top;
+   v(x,b,-.87*w);v(x,b,.87*w);v(q,h,.71*w);v(q,h,-.71*w);
+   v(g.nose,b,s*.87*w);v(g.rear,b,s*.87*w);v(g.top,h,s*.71*w);v(g.wind,h,s*.71*w);
+  }
+  mat(4);slab((g.top+g.wind)/2,0,g.wind-g.top,1.43*w,h,c);
+  for(int s:{-1,1}){
+   mat(7);box(-L-.01,b-.18,s*.52,.027,.098,.33,0xff2211);
+   box(L+.01,b-.166,s*.52,.027,.088,.34,white);
+   mat(11);for(int k:{-1,1})box(k*axle,.02,s*(w-.06),.51,.516,.198,ink);
+  }
+  mat(0);glEnd();return;
+ }
  if(!far){glDepthMask(0);glBegin(7);mat(11);
  for(int i=0;i<5;i++){
  float u=.05*i;col(0x080a12,.225);
@@ -42,7 +63,18 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  mat(0);glEnd();glDepthMask(1);}
  glPushMatrix();if(player){glRotatef(lean,1,0,0);glRotatef(pitchBody,0,0,1);}
  glBegin(7);mat(4);
- if(type==6)brasilia(cfg,c,stripe,player&&braking,far);else{
+ if(type>=6){
+ if(type==6){
+  classic06(c,player&&braking);
+  if(cfg.wing){mat(4);box(-1.69,1.403,0,.225,.037,1.47,stripe);}
+  if(cfg.pattern==2)for(int s:{-1,1})box(0,.479,s*.813,1.68,.082,.015,stripe);
+ }else pickups(cfg,c,stripe,player,far);
+ mat(11);float roofY=type==6?1.452:1.776-(cfg.wing?.087:0);
+ for(int i=0;i<64;i++){
+  int j=i%8;bool band=(cfg.pattern==1&&(j==2||j==5))||(cfg.pattern==3&&(j==3||j==4));
+  if(cfg.art[i]||band)slab((type==6?-.54:0)+(.5-(i/8+.5)/8)*1.38,(j-3.5)*.134,.173,.135,roofY,cfg.art[i]?rgb(cfg.art[i]-1):stripe);
+ }
+ }else{
  struct Belt {float x,y,width;};
  Belt shape[]={{-L+.087f,.15,w*.9f},{-L,.267,w*.969f},{-L,.47,w*.997f},{-L+.028f,b-.12f,w},{-L+.095f,b-.04f,w*.96f},{-L+.21f,b,w*.89f}};
  float front[]={L-.07f,L,L,L-.038f,L-.255f,L-.69f};
@@ -88,7 +120,14 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  box(.65,b+.04,s*(w+.068),.17,.095,.194,c);
  mat(5);box(.556,b+.05,s*(w+.07),.022,.073,.143,ink);
  mat(11);box(-.38,b-.125,s*(w+.001),.16,.026,.012,0x242636);
- if(!far){for(float x:{-.515f,.766f})box(x,.259,s*w,.012,b-.276,.01,0x393942);
+ if(!far){
+ // Window rubbers, recessed handles and sill highlights.
+ mat(11);box(.103,b+.003,s*w*.887,1.12,.018,.018,0x131921);
+ box(-.38,b-.144,s*(w+.006),.203,.054,.011,0x111620);
+ box(-.377,b-.128,s*(w+.021),.155,.017,.022,sport?stripe:0xd3d9dc);
+ box(0,.239,s*(w+.024),1.69,.015,.013,sport?stripe:0x858b96);
+ for(int k=0;k<3;k++)box(L+.065,.415,s*(.433+.087*k),.012,.047,.062,white);
+ for(float x:{-.515f,.766f})box(x,.259,s*w,.012,b-.276,.01,0x393942);
  box(.106,b-.038,s*w,1.27,.019,.015,0x88919b);
  if(sport)for(int l=0;l<3;l++)box(.86+.065*l,b-.246,s*w,.032,.114,.022,ink);}
  box(0,.149,s*w,.94*L,.093,.052,0x171923);
@@ -100,6 +139,12 @@ void car(int type,Custom cfg,float spin=0,bool player=false,bool far=false){
  mat(4);
  float mid=(g.top+g.wind)/2,roof=g.wind-g.top+.04;
  box(mid,h-.072,0,roof,.064,2*R,c);
+ if(!far){
+ for(float u:{-.35f,.35f}){
+  mat(11);col(0x16191b);
+  glass(.062,u-.29,1);glass(.096,u+.29,1);glass(.12,u+.29,1);glass(.086,u-.29,1);
+ }
+ mat(4);}
  for(int j=0;j<8;j++){
  float z=j*.25-1;col(c);
  auto q=[&](float x,float u){v(x,h+.034*(1-u*u),u*R);};

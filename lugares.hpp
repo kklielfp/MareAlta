@@ -8,7 +8,8 @@ constexpr Site sights[]={
  {"Parque do Cocó",3060,240},{"Praia do Futuro",4959,0},
  {"Pista de drift",5670,180},{"Mirante do Sol",6057,0},
  {"Porto das Jangadas",6390,0},{"Ponte da Foz",7110,0},
- {"Dunas da Sabiaguaba",7650,120},{"Parque Eólico",8370,240}};
+ {"Dunas da Sabiaguaba",7650,120},{"Parque Eólico",8370,240},
+ {"Cais do Mucuripe",1890,120},{"Palco da Praia",450,0}};
 constexpr int totalSites=sizeof(sights)/sizeof(Site);
 bool park(float x){return x>=2160&&x<=3960;}
 bool duneRoad(float x){return x>=7200&&x<=8100;}
